@@ -129,6 +129,8 @@ html.touch.portrait #rot{display:flex;position:fixed;inset:0;z-index:99;backgrou
 #rot span{font-size:22px;color:#fff;margin-top:14px}
 html.touch .b:hover:not(:disabled){transform:none}
 html.touch .big{padding:11px 20px;font-size:20px}html.touch .b{margin:4px 4px 4px 0}
+#tpause{display:none;position:fixed;inset:0;z-index:30;align-items:flex-end;justify-content:center;padding-bottom:12vh;gap:14px;pointer-events:none}
+#tpause .b{pointer-events:auto;width:auto;text-align:center}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2160"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
@@ -3503,7 +3505,32 @@ const $=id=>document.getElementById(id);
 const FULL_BUILD=false,BUYURL='https://tidysheetsco.itch.io/five-finger-discount';
 const IS_TOUCH=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches;
 let IS_DEMO=!FULL_BUILD&&!store.full;
-const TOUCH={fw:0,st:0};
+const TOUCH={fw:0,st:0},TBADGE={};
+const TTC=new Map();
+const TTR=[
+ ['Gestos para disimular: 1 📱  2 💬  3 🛒','Gestos para disimular: botón 😀'],['Blend-in emotes: 1 📱  2 💬  3 🛒','Blend-in emotes: 😀 button'],
+ ['K = saltar tutorial','⏸ = saltar tutorial'],['K = skip tutorial','⏸ = skip tutorial'],
+ ['WASD move · mouse look · 1-3 emotes · ENTER chat · Esc free the mouse · T mic','Joystick: move · swipe right side: look · 😀 emote · 💬 chat'],
+ ['WASD moverse · ratón mirar · 1-3 gestos · ENTER chat · Esc soltar el ratón · T micro','Joystick: moverte · desliza a la derecha: mirar · 😀 saludar · 💬 chat'],
+ ['Click the game to walk around · Esc to use this panel','Use the joystick to walk around the room'],
+ ['Haz clic en el juego para moverte · Esc para usar este panel','Usa el joystick para moverte por la sala'],
+ ['P / Esc resume   ·   M main menu',''],['P / Esc continuar   ·   M menú principal',''],
+ ['CLICK to look around with the mouse  ·  V first person  ·  wheel zoom',''],['CLIC para mirar con el ratón  ·  V primera persona  ·  rueda zoom',''],
+ ['👋 Welcome, rookie! CLICK the screen, look around with the MOUSE and walk with WASD.','👋 Welcome, rookie! Walk with the JOYSTICK on the left and swipe on the right to look around.'],
+ ['👋 ¡Bienvenido, novato! Haz CLIC en la pantalla, mira con el RATÓN y camina con WASD.','👋 ¡Bienvenido, novato! Camina con el JOYSTICK de la izquierda y desliza a la derecha para mirar.'],
+ ['[E] search the person in front of you','[🔍] search the person in front of you'],['[E] registrar a la persona de delante','[🔍] registrar a la persona de delante'],
+ [/\[E\]/g,'[🛒]'],[/\[Q\]/g,'[👖]'],[/\[R\]/g,'[✂️]'],
+ [/\b(press|Press|pulsa|Pulsa|PRESS|PULSA) E\b/g,'$1 🛒'],[/\b(press|Press|pulsa|Pulsa) Z\b/g,'$1 🥫'],[/\b(press|Press|pulsa|Pulsa) R\b/g,'$1 ✂️'],[/\b(press|Press|pulsa|Pulsa) G\b/g,'$1 💨'],[/\b(press|Press|pulsa|Pulsa) X\b/g,'$1 ↩️'],
+ [/\b(HOLD|hold|Hold|Mantén|mantén|MANTÉN) Q\b/g,'$1 👖'],
+ ['type the keys fast','tap the letters fast'],['type the keys','tap the letters'],['teclea las letras','toca las letras'],['teclea rápido las letras','toca rápido las letras'],
+ [/\((keys|teclas) 1-\d+\)/g,'(📹)'],[' (T)',''],
+ ['Hover an item to preview it.','Tap an item to preview it.'],['Pasa el ratón por un objeto para probártelo.','Toca un objeto para probártelo.'],
+ ['Click again to abandon the week.','Tap again to abandon the week.'],
+ ['Message your team… (Enter)','Message your team…'],['Mensaje para tu equipo… (Enter)','Mensaje para tu equipo…'],['Type a message… (Enter)','Type a message…'],['Escribe un mensaje… (Enter)','Escribe un mensaje…'],
+];
+function TT(t){if(!IS_TOUCH||typeof t!='string')return t;let r=TTC.get(t);if(r!==undefined)return r;r=t;for(const [a,b] of TTR)r=typeof a=='string'?r.split(a).join(b):r.replace(a,b);if(TTC.size>4000)TTC.clear();TTC.set(t,r);return r}
+if(IS_TOUCH){const f=g.fillText.bind(g),st=g.strokeText.bind(g),m=g.measureText.bind(g);g.fillText=(t,...a)=>f(TT(t),...a);g.strokeText=(t,...a)=>st(TT(t),...a);g.measureText=t=>m(TT(t))}
+
 
 const APPURL='https://99ykyggy.github.io/five-finger-discount/';
 let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
@@ -4053,7 +4080,7 @@ function chatClose(){const el=$('chatIn');if(!el)return;el.value='';$('chatF').c
 function chatInit(){if($('chatF'))return;const f=document.createElement('form');f.id='chatF';f.innerHTML='<input id="chatIn" maxlength="80" autocomplete="off">';document.getElementById('stage').appendChild(f);
   f.addEventListener('submit',ev=>{ev.preventDefault();const v=$('chatIn').value;chatClose();chatSend(v)});
   $('chatIn').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key=='Escape')chatClose()});$('chatIn').addEventListener('keyup',ev=>ev.stopPropagation())}
-function chatOpen(){chatInit();const el=$('chatIn');el.placeholder=LANG=='es'?((VIEW&&VIEW.lobby)?'Escribe un mensaje… (Enter)':'Mensaje para tu equipo… (Enter)'):((VIEW&&VIEW.lobby)?'Type a message… (Enter)':'Message your team… (Enter)');
+function chatOpen(){chatInit();const el=$('chatIn');el.placeholder=LANG=='es'?((VIEW&&VIEW.lobby)?'Escribe un mensaje… (Enter)':'Mensaje para tu equipo… (Enter)'):((VIEW&&VIEW.lobby)?'Type a message… (Enter)':'Message your team… (Enter)');el.placeholder=TT(el.placeholder);
   if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;$('chatF').classList.add('on');el.focus();setTimeout(()=>el.focus(),30)}
 addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.tagName=='INPUT')return;
   if(e.key=='Enter'&&NET&&S=='play'){e.preventDefault();chatOpen();return}
@@ -4162,7 +4189,7 @@ const ESP=[
 [/^\[E\] 🔐 pick the lock — (.*)$/,(m,a)=>`[E] 🔐 forzar la cerradura — ${ES[a]||a}`],[/^\[E\] ⭐ take CONTRACT ITEM — (.*)$/,(m,a)=>`[E] ⭐ coger OBJETO DEL ENCARGO — ${ES[a]||a}`],
 [/^fuse box recharging \((\d+)s\)$/,'cuadro eléctrico recargando ($1 s)'],[/^🔐 LOCKPICK (\d)\/3 — press E in the green!$/,'🔐 GANZÚA $1/3 — ¡pulsa E en el verde!'],
 ];
-function L(t){if(LANG=='en'||t==null)return t;t=String(t);if(ES[t])return ES[t];for(const [re,rep] of ESP){if(re.test(t))return t.replace(re,rep)}return t}
+function L(t){return TT(L0(t))}function L0(t){if(LANG=='en'||t==null)return t;t=String(t);if(ES[t])return ES[t];for(const [re,rep] of ESP){if(re.test(t))return t.replace(re,rep)}return t}
 function setLang(l){LANG=l;store.lang=l;save()}
 
 // =============== RENDERER ===============
@@ -4786,7 +4813,7 @@ function faceIcon(x,y,s,id,kind,dim){g.save();g.translate(x,y);const L=id?lookOf
     g.strokeStyle='#7a2e2e';g.lineWidth=2;g.beginPath();g.arc(s/2,s*.63,s*.07,.2,Math.PI-.2);g.stroke()}
   g.restore();if(dim){g.fillStyle='rgba(0,0,0,.5)';rrc(0,0,s,s,10);g.fill();g.strokeStyle='#ddd';g.lineWidth=3;for(let i=1;i<4;i++){g.beginPath();g.moveTo(i*s/4,0);g.lineTo(i*s/4,s);g.stroke()}}
   g.restore()}
-function badge(x,y,icon,label,key,disabled,cd,cdMode){g.save();g.translate(x,y);g.fillStyle=disabled?'#555':'#ffd23f';g.beginPath();g.arc(0,0,32,0,7);g.fill();g.fillStyle=disabled?'#333':'#2b2266';g.beginPath();g.arc(0,0,27,0,7);g.fill();
+function badge(x,y,icon,label,key,disabled,cd,cdMode){if(IS_TOUCH){TBADGE[key]=!!disabled;return}g.save();g.translate(x,y);g.fillStyle=disabled?'#555':'#ffd23f';g.beginPath();g.arc(0,0,32,0,7);g.fill();g.fillStyle=disabled?'#333':'#2b2266';g.beginPath();g.arc(0,0,27,0,7);g.fill();
   if(cd>0){g.fillStyle=cdMode?'rgba(0,0,0,.65)':'rgba(125,255,154,.6)';g.beginPath();g.moveTo(0,0);g.arc(0,0,27,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,cd));g.closePath();g.fill()}
   g.font='26px sans-serif';g.textAlign='center';g.fillText(icon,0,9);g.restore();{const lb=L(label);outlined(lb,x,y+46,lb.length>9?8:11,'#fff','center')}g.fillStyle='#fff';g.beginPath();g.arc(x+23,y-23,10,0,7);g.fill();g.fillStyle='#111';g.font='bold 12px monospace';g.textAlign='center';g.fillText(key,x+23,y-19);g.textAlign='left'}
 function drawHUD(v){
@@ -4892,7 +4919,7 @@ function draw(){
   if(me&&!me.out&&!me.caught){g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(W/2,H/2,2.5,0,7);g.fill()}
   drawFX(v);
   drawHUD(v);tutTick(v);drawTut();
-  if(me&&!window.TRAILER&&document.pointerLockElement!==stage&&!paused&&!bannerT){pill(L('CLICK to look around with the mouse  ·  V first person  ·  wheel zoom'),H/2-60,'rgba(20,16,40,.8)','#fff',13)}
+  if(me&&!IS_TOUCH&&!window.TRAILER&&document.pointerLockElement!==stage&&!paused&&!bannerT){pill(L('CLICK to look around with the mouse  ·  V first person  ·  wheel zoom'),H/2-60,'rgba(20,16,40,.8)','#fff',13)}
   if(bannerT>0&&bannerRole){g.globalAlpha=Math.min(1,bannerT);const gr=g.createLinearGradient(0,200,0,320);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,bannerRole=='det'?'rgba(20,50,120,.9)':'rgba(110,70,10,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,190,W,140);
     const mole=me&&me.mole;outlined(L(bannerRole=='det'?"YOU ARE SECURITY":mole?"YOU ARE THE MOLE":"YOU ARE A THIEF"),W/2,262,48,bannerRole=='det'?"#3fa7ff":mole?"#ff6b6b":"#ffd23f",'center');
     outlined(L(bannerRole=='det'?"Spot the shoplifters in the crowd. Wrong searches cause PANIC!":mole?"Pretend to be a thief... but secretly help security catch them!":"Act like a shopper. Pocket goods where no one sees. Walk out the EXIT."),W/2,296,15,"#fff",'center');g.globalAlpha=1}
@@ -4943,7 +4970,7 @@ function showLoading(title,role){const el=$('load');el.classList.remove('hidden'
     if(p>=100){clearInterval(loadT);setTimeout(()=>{el.classList.add('hidden');if(S=='loading'){S='play';showRoleBanner(role);musOn=true;ac()}else if(S=='boot'){S='menu';showMainMenu()}},250)}},60)}
 // =============== MENUS ===============
 const panel=$('panel');let CAMPLINES=[];
-const T_=(en,es)=>LANG=='es'?es:en;
+const T_=(en,es)=>TT(LANG=='es'?es:en);
 function hideMenu(){$('ui').classList.add('hidden');$('ui').classList.remove('side')}
 function menu(html,cls){$('ui').classList.remove('hidden');$('ui').classList.toggle('side',cls=='side');panel.className=cls||'';panel.innerHTML=html}
 function menuError(e){menu(`<div class="card"><h2>OOPS!</h2><p>${esc(L(e))}</p><button class="b red" onclick="leaveNet();showMainMenu()">${L('BACK')}</button></div>`);S='menu';$('over').classList.add('hidden');POD.on=false}
@@ -5149,16 +5176,32 @@ function sets(){const v=typeof VIEW!='undefined'?VIEW:null,me=v&&v.me,lob=typeof
   if(lob)return{k:'lob',list:[...top,B('run','🏃',es()?'CORRER':'RUN',[250,16,1],{tog:1}),B('emo','😀',es()?'SALUDO':'EMOTE',[324,16,1],{fn:()=>{emI=emI%3+1;kd('Digit'+emI);setTimeout(()=>ku('Digit'+emI),80)}})]};
   if(me&&me.qte)return{k:'qte',list:[...top],qte:1};
   if(me&&me.role=='det')return{k:'det',list:[...top,B('E','🔍',es()?'REGISTRAR':'SEARCH',[16,16,1],{big:1,key:'KeyE'}),B('C','📡',es()?'ESCÁNER':'SCAN',[112,20,1],{key:'KeyC'}),B('F','🏷',es()?'OFERTA':'SALE',[16,112,1],{key:'KeyF'}),B('L','🔒',es()?'CERRAR':'LOCK',[90,112,1],{key:'KeyL'}),B('cam','📹',es()?'CÁMARA':'CAMERA',[186,20,1],{fn:()=>{camI=camI%6+1;kd('Digit'+camI);setTimeout(()=>ku('Digit'+camI),80)}}),B('run','🏃',es()?'CORRER':'RUN',[164,112,1],{tog:1})]};
-  return{k:'thief',list:[...top,B('E','🛒',es()?'COGER':'TAKE',[16,16,1],{big:1,key:'KeyE'}),B('Q','👖',es()?'BOLSILLO':'POCKET',[112,16,1],{big:1,key:'KeyQ',hold:1}),B('R','✂️',es()?'ALARMA':'TAG',[16,112,1],{key:'KeyR'}),B('X','↩️',es()?'DEVOLVER':'PUT BACK',[90,112,1],{key:'KeyX'}),B('Z','🥫',es()?'LANZAR':'THROW',[164,112,1],{key:'KeyZ'}),B('G','💨',es()?'HUMO':'SMOKE',[16,186,1],{key:'KeyG'}),B('run','🏃',es()?'CORRER':'RUN',[90,186,1],{tog:1})]}}
+  const emo=B('emo','😀',es()?'GESTO':'EMOTE',[3,0],{sm:1,fn:()=>{emI=emI%3+1;kd('Digit'+emI);setTimeout(()=>ku('Digit'+emI),80)}});const mole=me&&me.mole?[B('F','📞',es()?'CHIVATAZO':'TIP-OFF',[164,186,1],{key:'KeyF'})]:[];
+  return{k:'thief'+(me&&me.mole?'m':''),list:[...top,emo,...mole,B('E','🛒',es()?'COGER':'TAKE',[16,16,1],{big:1,key:'KeyE'}),B('Q','👖',es()?'BOLSILLO':'POCKET',[112,16,1],{big:1,key:'KeyQ',hold:1}),B('R','✂️',es()?'ALARMA':'TAG',[16,112,1],{key:'KeyR'}),B('X','↩️',es()?'DEVOLVER':'PUT BACK',[90,112,1],{key:'KeyX'}),B('Z','🥫',es()?'LANZAR':'THROW',[164,112,1],{key:'KeyZ'}),B('G','💨',es()?'HUMO':'SMOKE',[16,186,1],{key:'KeyG'}),B('run','🏃',es()?'CORRER':'RUN',[90,186,1],{tog:1})]}}
 let curK='';function place(el,b){const p=b.pos;if(p[1]===0&&p.length==2){el.style.right=((curK=='lob'?250:10)+(p[0]-1)*54)+'px';el.style.top='10px';return}el.style.right=p[0]+'px';el.style.bottom=p[1]+'px'}
 function render(st){curK=st.k;T.innerHTML='';T.appendChild(jb);T.appendChild(jh);jh.innerHTML=es()?'MUEVE<br>AQUÍ':'MOVE<br>HERE';jh.style.display=usedJoy?'none':'flex';
-  for(const b of st.list){const el=document.createElement('div');el.className='tb'+(b.big?' tbig':'')+(b.sm?' tsm':'')+(b.tog&&runOn?' on':'');el.innerHTML=`<i>${b.ico}</i>${b.txt}`;place(el,b);
+  for(const b of st.list){const el=document.createElement('div');el.className='tb'+(b.big?' tbig':'')+(b.sm?' tsm':'')+(b.tog&&runOn?' on':'');el.innerHTML=`<i>${b.ico}</i>${b.txt}`;if(b.key&&/^Key/.test(b.key))el.dataset.k=b.key.slice(3);place(el,b);
     el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('dn');
       if(b.tog){runOn=!runOn;el.classList.toggle('on',runOn);try{keys.ShiftLeft=runOn}catch(er){}}
       else if(b.fn)b.fn();else if(b.key){kd(b.key);if(!b.hold)setTimeout(()=>ku(b.key),90)}},{passive:false});
     const up=e=>{e.preventDefault();el.classList.remove('dn');if(b.hold&&b.key)ku(b.key)};el.addEventListener('touchend',up,{passive:false});el.addEventListener('touchcancel',up,{passive:false});T.appendChild(el)}
   if(st.qte){const q=document.createElement('div');q.className='qte';for(const k of ['Q','E','R','F']){const el=document.createElement('div');el.className='tb';el.textContent=k;el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();kd('Key'+k);setTimeout(()=>ku('Key'+k),80)},{passive:false});q.appendChild(el)}T.appendChild(q)}}
 function active(){try{if(typeof S=='undefined'||S!='play'||paused)return false;if(!ui.classList.contains('hidden')&&!ui.classList.contains('side'))return false;const cf=document.getElementById('chatF');if(cf&&cf.classList.contains('on'))return false;return true}catch(e){return false}}
+
+// pause overlay
+const pz=document.createElement('div');pz.id='tpause';pz.innerHTML='';document.body.appendChild(pz);
+function pauseUI(){const on=typeof S!='undefined'&&S=='play'&&paused;pz.style.display=on?'flex':'none';const tut=typeof TUT!='undefined'&&TUT.on;if(on&&pz.dataset.l!==LANG+tut){pz.dataset.l=LANG+tut;pz.innerHTML=`<button class="b big yellow" id="tpRes">▶ ${es()?'CONTINUAR':'RESUME'}</button>${tut?`<button class="b big blue" id="tpSkip">⏭ ${es()?'SALTAR TUTORIAL':'SKIP TUTORIAL'}</button>`:''}<button class="b big gray" id="tpMenu">${es()?'MENÚ PRINCIPAL':'MAIN MENU'}</button>`;const sk=pz.querySelector('#tpSkip');if(sk)sk.onclick=()=>{try{tutDone();togglePause()}catch(e){}};
+  pz.querySelector('#tpRes').onclick=()=>{try{togglePause()}catch(e){}};pz.querySelector('#tpMenu').onclick=()=>{try{paused=false;S='menu';showMainMenu()}catch(e){}}}}
+setInterval(pauseUI,150);
+// touch how-to
+try{menuHow=function(){menu(`<div class="card wide2"><h2>❓ ${es()?'CÓMO SE JUEGA':'HOW TO PLAY'}</h2><div class="how"><div>🕵️ <b>${es()?'LADRONES':'THIEVES'}</b><br>${es()?
+ 'Cada golpe es un <b>ENCARGO</b>: roba los objetos ⭐. 🛒 <b>COGER</b> mete cosas en la cesta (normal). Mantén 👖 <b>BOLSILLO</b> para guardarlas (¡sospechoso!). Lo que lleva alarma 🏷: pulsa ✂️ <b>ALARMA</b> y toca las letras que salen; si fallas, ¡pita! 🥫 <b>LANZAR</b> tira cosas baratas para distraer. 💨 <b>HUMO</b> para escapar. Sal por la SALIDA sin correr.'
+ :'Every heist is a <b>CONTRACT</b>: steal the ⭐ items. 🛒 <b>TAKE</b> puts things in your basket (normal). Hold 👖 <b>POCKET</b> to hide them (suspicious!). Tagged items 🏷: tap ✂️ <b>TAG</b> and tap the letters shown; fail and it chirps! 🥫 <b>THROW</b> cheap stuff to distract. 💨 <b>SMOKE</b> to escape. Walk out the EXIT — don\'t run.'}</div>
+ <div>👮 <b>${es()?'SEGURIDAD (online)':'SECURITY (online)'}</b><br>${es()?
+ 'Solo ves a la gente cercana y lo que enfocan las cámaras (botón 📹). 🔍 <b>REGISTRAR</b> a quien tienes delante. 🏷 <b>OFERTA</b> flash, 🔒 <b>CERRAR</b> la salida (una vez), 📡 <b>ESCÁNER</b> pita si hay cosas robadas cerca.<br><br>😱 Registrar a un inocente provoca PÁNICO. ¡3 errores y te despiden!'
+ :'You only see people near you and on CCTV (📹 button). 🔍 <b>SEARCH</b> the person in front of you. 🏷 flash <b>SALE</b>, 🔒 <b>LOCK</b> the exit (once), 📡 <b>SCAN</b> beeps near stolen goods.<br><br>😱 Searching an innocent causes PANIC. 3 mistakes and you\'re fired!'}</div></div>
+ <p class="small">${es()?'Joystick (izquierda) para moverte · desliza a la derecha para mirar · 🏃 correr · 👁 vista · 💬 chat · ⏸ pausa':'Joystick (left) to move · swipe on the right to look · 🏃 run · 👁 view · 💬 chat · ⏸ pause'}</p><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}}catch(e){}
+setInterval(()=>{for(const el of T.querySelectorAll('.tb[data-k]')){el.style.opacity=TBADGE[el.dataset.k]?'.45':''}},200);
 setInterval(()=>{const a=active();T.classList.toggle('on',a);if(!a){if(joyId!=null||TOUCH.fw||TOUCH.st){joyId=null;lookId=null;jb.style.display='none';TOUCH.fw=0;TOUCH.st=0}return}
   const st=sets(),s2=st.k+(typeof LANG!='undefined'?LANG:'');if(s2!==sig){sig=s2;render(st)}},150);
 })();
