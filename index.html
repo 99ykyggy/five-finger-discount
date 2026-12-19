@@ -5176,7 +5176,7 @@ var standalone=function(){return matchMedia('(display-mode: standalone)').matche
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!standalone())b.style.display='block'});
 b.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;b.style.display='none'})};
 addEventListener('appinstalled',function(){b.style.display='none'});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});})();</script><div id="tch"></div><div id="rot">📱↻<br><span id="rotTxt">Gira el móvil</span></div>
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})}).catch(function(){});var _rl=false,_hc=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_rl||!_hc)return;_rl=true;if(typeof S=='undefined'||S!='play')location.reload()})});})();</script><div id="tch"></div><div id="rot">📱↻<br><span id="rotTxt">Gira el móvil</span></div>
 <script>(function(){
 if(!IS_TOUCH)return;
 const H=document.documentElement;H.classList.add('touch');
