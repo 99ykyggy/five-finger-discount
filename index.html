@@ -3561,7 +3561,7 @@ async function itchLogin(){if(!onApp()||!(window.crypto&&crypto.subtle)){try{win
   location.href='https://itch.io/user/oauth?'+new URLSearchParams({client_id:ITCH_CLIENT,scope:'profile:me profile:owned',redirect_uri:APPURL,response_type:'code',code_challenge:ch,code_challenge_method:'S256',state:st})}
 async function checkPost(o){const r=await fetch(CHECKURL,{method:'POST',body:JSON.stringify(o)});return r.json()}
 let OAUTH_MSG=null;
-function showWhenMenu(fn){const t=setInterval(()=>{if(typeof S!='undefined'&&S=='menu'){clearInterval(t);setTimeout(fn,200)}},300)}
+function showWhenMenu(fn){const t=setInterval(()=>{if(typeof S!='undefined'&&S=='menu'){clearInterval(t);setTimeout(fn,900)}},300)}
 function unlockedMsg(code,user){return `<div class="card"><h2>🎉 ${T_('FULL GAME UNLOCKED!','¡JUEGO COMPLETO DESBLOQUEADO!')}</h2><p>${T_('Thanks for supporting the game','¡Gracias por apoyar el juego')}${user?', <b>'+esc(user)+'</b>':''}! ${T_('All maps and the whole story week are now open.','Ya tienes todos los mapas y la semana entera de la historia.')}</p>${code?`<p class="small">${T_('Your personal code (works on up to 3 devices):','Tu código personal (vale para 3 dispositivos como máximo):')}<br><b style="font-size:20px;color:#ffd23f;user-select:text">${esc(code)}</b></p>`:''}<button class="b big yellow" onclick="showMainMenu()">▶ ${T_('PLAY','JUGAR')}</button></div>`}
 async function handleOAuth(){const q=new URLSearchParams(location.search);
   if(q.get('own')==='1'&&onApp()){history.replaceState(null,'',location.pathname);showWhenMenu(()=>{if(IS_DEMO)menuOwn()});return}
