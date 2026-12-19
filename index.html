@@ -128,6 +128,7 @@ html.touch #tch.on{display:block}
 html.touch.portrait #rot{display:flex;position:fixed;inset:0;z-index:99;background:#1a1033;color:#ffd23f;font:900 64px "Arial Black",sans-serif;align-items:center;justify-content:center;text-align:center;flex-direction:column}
 #rot span{font-size:22px;color:#fff;margin-top:14px}
 html.touch .b:hover:not(:disabled){transform:none}
+html.touch .big{padding:11px 20px;font-size:20px}html.touch .b{margin:4px 4px 4px 0}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2160"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
@@ -3503,6 +3504,24 @@ const FULL_BUILD=false,BUYURL='https://tidysheetsco.itch.io/five-finger-discount
 const IS_TOUCH=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches;
 let IS_DEMO=!FULL_BUILD&&!store.full;
 const TOUCH={fw:0,st:0};
+
+const APPURL='https://99ykyggy.github.io/five-finger-discount/';
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/i.test(navigator.userAgent);
+const onApp=()=>location.hostname.endsWith('github.io');
+function showInstallBtn(){return location.protocol==='https:'&&!isStandalone()}
+function openApp(){try{window.open(APPURL,'_blank')}catch(e){location.href=APPURL}}
+function menuInstall(){const ios=isIOS(),and=isAndroid(),mob=ios||and||IS_TOUCH;
+  const steps=ios?T_('Open the link in <b>Safari</b> → tap <b>Share</b> (square with arrow ⬆️) → <b>Add to Home Screen</b>.','Abre el enlace en <b>Safari</b> → pulsa <b>Compartir</b> (cuadrado con flecha ⬆️) → <b>Añadir a pantalla de inicio</b>.')
+   :and?T_('Open the link in <b>Chrome</b> → tap <b>Install</b> (or menu ⋮ → <b>Install app</b>).','Abre el enlace en <b>Chrome</b> → pulsa <b>Instalar</b> (o menú ⋮ → <b>Instalar aplicación</b>).')
+   :T_('Open the link in <b>Chrome</b> or <b>Edge</b> → click the <b>install icon</b> in the address bar (or menu → <b>Install</b>).','Abre el enlace en <b>Chrome</b> o <b>Edge</b> → pulsa el <b>icono de instalar</b> de la barra de direcciones (o menú → <b>Instalar</b>).');
+  const direct=onApp()&&BIP;
+  menu(`<div class="card"><h2>📲 ${mob?T_('INSTALL ON YOUR PHONE','INSTALAR EN EL MÓVIL'):T_('INSTALL ON YOUR PC','INSTALAR EN EL PC')}</h2><p>${T_('Free, no app store. It stays on your home screen like any app and opens full screen.','Gratis y sin tiendas. Se queda en tu pantalla de inicio como cualquier app y se abre a pantalla completa.')}</p>
+   ${direct?`<button class="b big green" onclick="BIP.prompt();BIP.userChoice.then(()=>{BIP=null;showMainMenu()})">📲 ${T_('INSTALL NOW','INSTALAR AHORA')}</button>`:`<p class="story">${steps}</p>${onApp()?'':`<button class="b big green" onclick="openApp()">📲 ${T_('OPEN THE INSTALL PAGE','ABRIR LA PÁGINA PARA INSTALAR')}</button>`}`}
+   <p class="small">${T_('Bought the full game? Once installed, tap <b>I have the full game</b> and enter your code.','¿Has comprado el juego completo? Cuando esté instalado, pulsa <b>Ya lo he comprado</b> y mete tu código.')}</p>
+   <button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 function buyFull(){try{window.open(BUYURL,'_blank')}catch(e){location.href=BUYURL}}
 function codeHash(s){let x=5381;for(const c of s)x=(Math.imul(x,33)^c.charCodeAt(0))>>>0;return x}
 function menuCode(msg){menu(`<div class="card"><h2>🔑 ${T_('I HAVE THE FULL GAME','TENGO EL JUEGO COMPLETO')}</h2><p>${T_('Type the unlock code you got when you bought the game on itch.io (file <b>UNLOCK CODE</b>).','Escribe el código que recibiste al comprar el juego en itch.io (archivo <b>CÓDIGO DE DESBLOQUEO</b>).')}</p><div class="row"><input id="ucode" maxlength="20" placeholder="FFD-XXXX-XXXX" style="text-transform:uppercase;width:240px"></div>${msg?`<p style="color:#ff6b6b">${msg}</p>`:''}<button class="b big yellow" onclick="tryCode()">✔ ${T_('UNLOCK','DESBLOQUEAR')}</button><button class="b red" onclick="buyFull()">🛒 ${T_('BUY IT · $1.99','COMPRARLO · 1,99 $')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
@@ -4932,7 +4951,7 @@ function leaveNet(){try{voiceStop();if(NET){if(NET.role=='client'&&NET.send)NET.
 const LOGO=`<div class="logo"><div class="tag">-100%</div><div class="l1">FIVE<span>FINGER</span></div><div class="l2">DISCOUNT</div></div>`;
 function langBtns(){return `<div class="langs"><button class="lg ${LANG=='es'?'on':''}" onclick="setLang('es');showMainMenu()">🇪🇸 ES</button><button class="lg ${LANG=='en'?'on':''}" onclick="setLang('en');showMainMenu()">🇬🇧 EN</button></div>`}
 function showMainMenu(){S='menu';VIEW=null;POD.on=false;musOn=true;$('over').classList.add('hidden');if(document.pointerLockElement)document.exitPointerLock();
-  menu(`<div class="mm">${LOGO}<div class="btns">${langBtns()}${IS_DEMO?`<button class="b big red" onclick="buyFull()">🛒 ${T_('FULL GAME · $1.99','JUEGO COMPLETO · 1,99 $')}</button><button class="b blue" style="font-size:14px;padding:8px 14px" onclick="menuCode()">🔑 ${T_('I have the full game','Ya lo he comprado: meter código')}</button>`:''}
+  menu(`<div class="mm">${LOGO}<div class="btns">${langBtns()}${showInstallBtn()?`<button class="b big green" onclick="menuInstall()">📲 ${IS_TOUCH?T_('INSTALL ON PHONE','INSTALAR EN EL MÓVIL'):T_('INSTALL ON PC','INSTALAR EN EL PC')}</button>`:''}${IS_DEMO?`<button class="b big red" onclick="buyFull()">🛒 ${T_('FULL GAME · $1.99','JUEGO COMPLETO · 1,99 $')}</button><button class="b blue" style="font-size:14px;padding:8px 14px" onclick="menuCode()">🔑 ${T_('I have the full game','Ya lo he comprado: meter código')}</button>`:''}
    <button class="b big yellow" onclick="SFX.ui();menuOnline()">🌐 ${L('PLAY ONLINE')}</button>
    <button class="b big blue" onclick="SFX.ui();showHideout()">🕵️ ${T_('STORY: ONE WEEK','HISTORIA: UNA SEMANA')}</button>
    <button class="b big green" onclick="SFX.ui();showShop('deals')">🛍️ ${T_('SHOP & SEASON PASS','TIENDA Y PASE')}</button>
@@ -5101,8 +5120,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 if(!IS_TOUCH)return;
 const H=document.documentElement;H.classList.add('touch');
 const T=document.getElementById('tch'),ui=document.getElementById('ui');
-function fit(){const z=Math.min(1,innerWidth/1060,innerHeight/680);ui.style.zoom=z;H.classList.toggle('portrait',innerHeight>innerWidth);const rt=document.getElementById('rotTxt');if(rt)rt.textContent=(typeof LANG!='undefined'&&LANG=='en')?'Turn your phone sideways':'Gira el móvil'}
-addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
+function fit(){const pn=document.getElementById('panel');const cz=parseFloat(ui.style.zoom)||1;const ph=pn?pn.getBoundingClientRect().height/cz:0;const z=Math.min(1,innerWidth/1060,innerHeight/Math.max(680,ph+24));ui.style.zoom=z;H.classList.toggle('portrait',innerHeight>innerWidth);const rt=document.getElementById('rotTxt');if(rt)rt.textContent=(typeof LANG!='undefined'&&LANG=='en')?'Turn your phone sideways':'Gira el móvil'}
+addEventListener('resize',fit);try{new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.getElementById('panel'),{childList:true,subtree:false})}catch(e){}addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 // first touch: audio + fullscreen + landscape lock
 let first=true;addEventListener('touchend',()=>{if(!first)return;first=false;try{if(typeof ac=='function')ac();if(typeof AC!='undefined'&&AC&&AC.state=='suspended')AC.resume()}catch(e){}
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const de=document.documentElement;
