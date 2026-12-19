@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Five Finger Discount (Demo)</title>
+<html lang="en"><head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Five Finger"><link rel="apple-touch-icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Five Finger Discount (Demo)</title>
 <style>
 html,body{margin:0;height:100%;background:#1a1033;overflow:hidden;font-family:"Arial Black",Impact,system-ui,sans-serif;user-select:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3b2a7a,#140c2a)}
@@ -108,6 +108,27 @@ input[type=range]{accent-color:#ffd23f;width:220px}
 .awards{position:absolute;right:16px;top:96px;display:flex;flex-direction:column;gap:8px;z-index:3}.aw{background:rgba(27,21,64,.9);border:3px solid #ffd23f;border-radius:14px;padding:8px 12px;min-width:150px;text-align:center;animation:awpop .5s backwards}.aw .ae{font-size:28px}.aw b{display:block;color:#ffd23f;font-size:14px}.aw span{font-size:15px;font-weight:800}.aw small{display:block;opacity:.75;font-size:11px}
 @keyframes awpop{from{transform:scale(.3);opacity:0}}
 #chatF{position:absolute;left:12px;bottom:70px;display:none;z-index:20}#chatF.on{display:block}#chatIn{width:330px;padding:9px 12px;border-radius:12px;border:3px solid #ffd23f;background:rgba(20,14,50,.92);color:#fff;font:600 14px inherit;outline:none}
+
+#tch{display:none}
+html.touch,html.touch body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;overscroll-behavior:none}
+html.touch #ui{z-index:20}
+html.touch #tch{position:fixed;inset:0;z-index:15;display:none;touch-action:none}
+html.touch #tch.on{display:block}
+#tch .tb{box-sizing:border-box;padding:0;position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(30,20,70,.62);border:3px solid rgba(255,210,63,.9);color:#fff;font:900 10px "Arial Black",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#tch .tb i{font-style:normal;font-size:24px;line-height:1}
+#tch .tb.tbig{width:84px;height:84px;font-size:11px}#tch .tb.tbig i{font-size:32px}
+#tch .tb.tsm{width:46px;height:46px;font-size:8px}#tch .tb.tsm i{font-size:18px}
+#tch .tb.on,#tch .tb.dn{background:rgba(255,210,63,.85);color:#2b1650}
+#tch .qte{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);display:flex;gap:14px}
+#tch .qte .tb{position:relative;width:76px;height:76px;font-size:30px;background:rgba(224,49,49,.85)}
+#tch .jb{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);display:none;pointer-events:none}
+#tch .jk{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,210,63,.85);border:3px solid #2b1650}
+#tch .jhint{position:absolute;left:5%;bottom:8%;width:120px;height:120px;border-radius:50%;border:3px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55);font:900 11px "Arial Black",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#rot{display:none}
+html.touch.portrait #rot{display:flex;position:fixed;inset:0;z-index:99;background:#1a1033;color:#ffd23f;font:900 64px "Arial Black",sans-serif;align-items:center;justify-content:center;text-align:center;flex-direction:column}
+#rot span{font-size:22px;color:#fff;margin-top:14px}
+html.touch .b:hover:not(:disabled){transform:none}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2160"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <div id="wrap"><div id="stage"><canvas id="gl"></canvas><canvas id="c" width="1440" height="900"></canvas><div id="over" class="hidden"></div></div></div>
@@ -3466,10 +3487,7 @@ const FXAAShader = {
 
 Object.assign(THREE,{ClearMaskPass,CopyShader,EffectComposer,FXAAShader,FullScreenQuad,GTAOBlendShader,GTAODepthShader,GTAOPass,GTAOShader,LuminosityHighPassShader,MaskPass,OutputPass,OutputShader,Pass,PoissonDenoiseShader,RenderPass,RoomEnvironment,ShaderPass,SimplexNoise,UnrealBloomPass,generateMagicSquareNoise,generatePdSamplePointInitializer});})();
 </script>
-<script>const IS_DEMO=true,BUYURL='https://tidysheetsco.itch.io/five-finger-discount';
-function buyFull(){try{window.open(BUYURL,'_blank')}catch(e){location.href=BUYURL}}
-function demoEnd(){S='menu';menu(`<div class="card wide2"><h2>🎉 ${T_('END OF THE DEMO','¡FIN DE LA DEMO!')}</h2><p class="story">${T_('Nonna: "Good first day, kid. But Don Carrello still wants his $3,000…"','Nonna: "Buen primer día, chaval. Pero Don Carrello sigue queriendo sus 3.000 $…"')}</p><p>${T_('The full game has the <b>whole week</b> of the story, <b>4 maps</b> online (supermarket, electronics store, zoo and airport) and future updates — for just <b>$1.99</b>.','El juego completo tiene la <b>semana entera</b> de la historia, los <b>4 mapas</b> online (súper, tienda de electrónica, zoo y aeropuerto) y las próximas actualizaciones, por solo <b>1,99 $</b>.')}</p><button class="b big red" onclick="buyFull()">🛒 ${T_('GET THE FULL GAME · $1.99','CONSEGUIR EL JUEGO COMPLETO · 1,99 $')}</button><button class="b gray" onclick="store.run=null;save();showMainMenu()">◀ ${L('MAIN MENU')}</button></div>`)}
-
+<script>
 "use strict";
 // =============== UTIL ===============
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -3481,6 +3499,16 @@ const angDiff=(a,b)=>((a-b+Math.PI*3)%(Math.PI*2))-Math.PI;
 let store={};try{store=JSON.parse(localStorage.getItem('ffd')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('ffd',JSON.stringify(store))}catch(e){}};
 const $=id=>document.getElementById(id);
+const FULL_BUILD=false,BUYURL='https://tidysheetsco.itch.io/five-finger-discount';
+const IS_TOUCH=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches;
+let IS_DEMO=!FULL_BUILD&&!store.full;
+const TOUCH={fw:0,st:0};
+function buyFull(){try{window.open(BUYURL,'_blank')}catch(e){location.href=BUYURL}}
+function codeHash(s){let x=5381;for(const c of s)x=(Math.imul(x,33)^c.charCodeAt(0))>>>0;return x}
+function menuCode(msg){menu(`<div class="card"><h2>🔑 ${T_('I HAVE THE FULL GAME','TENGO EL JUEGO COMPLETO')}</h2><p>${T_('Type the unlock code you got when you bought the game on itch.io (file <b>UNLOCK CODE</b>).','Escribe el código que recibiste al comprar el juego en itch.io (archivo <b>CÓDIGO DE DESBLOQUEO</b>).')}</p><div class="row"><input id="ucode" maxlength="20" placeholder="FFD-XXXX-XXXX" style="text-transform:uppercase;width:240px"></div>${msg?`<p style="color:#ff6b6b">${msg}</p>`:''}<button class="b big yellow" onclick="tryCode()">✔ ${T_('UNLOCK','DESBLOQUEAR')}</button><button class="b red" onclick="buyFull()">🛒 ${T_('BUY IT · $1.99','COMPRARLO · 1,99 $')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
+function tryCode(){const v=(($('ucode')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(codeHash(v)===3568596742){store.full=1;save();IS_DEMO=false;menu(`<div class="card"><h2>🎉 ${T_('FULL GAME UNLOCKED!','¡JUEGO COMPLETO DESBLOQUEADO!')}</h2><p>${T_('Thanks for supporting the game! All maps and the whole story week are now open.','¡Gracias por apoyar el juego! Ya tienes todos los mapas y la semana entera de la historia.')}</p><button class="b big yellow" onclick="showMainMenu()">▶ ${T_('PLAY','JUGAR')}</button></div>`)}else menuCode(T_('That code is not valid.','Ese código no es válido.'))}
+function demoEnd(){S='menu';menu(`<div class="card wide2"><h2>🎉 ${T_('END OF THE DEMO','¡FIN DE LA DEMO!')}</h2><p class="story">${T_('Nonna: "Good first day, kid. But Don Carrello still wants his $3,000…"','Nonna: "Buen primer día, chaval. Pero Don Carrello sigue queriendo sus 3.000 $…"')}</p><p>${T_('The full game has the <b>whole week</b> of the story, <b>4 maps</b> online (supermarket, electronics store, zoo and airport) and future updates — for just <b>$1.99</b>. Works on PC and mobile.','El juego completo tiene la <b>semana entera</b> de la historia, los <b>4 mapas</b> online (súper, tienda de electrónica, zoo y aeropuerto) y las próximas actualizaciones, por solo <b>1,99 $</b>. Funciona en PC y en el móvil.')}</p><button class="b big red" onclick="buyFull()">🛒 ${T_('GET THE FULL GAME · $1.99','CONSEGUIR EL JUEGO COMPLETO · 1,99 $')}</button><button class="b blue" onclick="menuCode()">🔑 ${T_('I have a code','Tengo un código')}</button><button class="b gray" onclick="store.run=null;save();showMainMenu()">◀ ${L('MAIN MENU')}</button></div>`)}
+
 if(store.music==null)store.music=.5;if(store.sfx==null)store.sfx=.8;
 
 // =============== AUDIO (sfx + procedural music + ambience) ===============
@@ -4016,7 +4044,7 @@ addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement
     if((e.code=='Escape'||e.code=='KeyP')&&S=='play'&&!NET)togglePause()}
   keys[e.code]=true});
 addEventListener('keyup',e=>keys[e.code]=false);
-function readInput(){const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0);let vx=Math.cos(camH)*fw+Math.cos(camH+Math.PI/2)*st,vy=Math.sin(camH)*fw+Math.sin(camH+Math.PI/2)*st;const l=Math.hypot(vx,vy);if(l){vx=+(vx/l).toFixed(2);vy=+(vy/l).toFixed(2)}
+function readInput(){const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)+TOUCH.fw,st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+TOUCH.st;let vx=Math.cos(camH)*fw+Math.cos(camH+Math.PI/2)*st,vy=Math.sin(camH)*fw+Math.sin(camH+Math.PI/2)*st;const l=Math.hypot(vx,vy);if(l){vx=+(vx/l).toFixed(2);vy=+(vy/l).toFixed(2)}
   const k={vx,vy,run:!!(keys.ShiftLeft||keys.ShiftRight),pock:!!keys.KeyQ,untag:edge.untag,thr:edge.thr,aim:+camH.toFixed(2),qk:edge.qk,smoke:edge.smoke,scan:edge.scan,emote:edge.emote,act:edge.act,drop:edge.drop,ann:edge.ann,lock:edge.lock,cam:camSel};edge.act=edge.drop=edge.ann=edge.lock=edge.smoke=edge.scan=edge.emote=edge.untag=edge.thr=edge.qk=0;camSel=null;return k}
 
 // =============== GAME FLOW ===============
@@ -4122,7 +4150,7 @@ function setLang(l){LANG=l;store.lang=l;save()}
 var RENDER_READY=false;let SPOTS_STATIC=buildSpots(mulberry(1));
 const stage=$('stage'),glc=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_TOUCH?1.25:1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=IS_TOUCH?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene();const SKY=new THREE.Color(0x9cc6ea),DARKSKY=new THREE.Color(0x05060c);scene.background=SKY.clone();
 const cam3=new THREE.PerspectiveCamera(42,W/H,.08,260);
@@ -4133,7 +4161,7 @@ let COMP=null,GTAO=null,BLOOM=null;function setupComposer(){if(store.gfx===0){CO
 function renderMain(){if(COMP)COMP.render();else renderer.render(scene,cam3)}
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a8070,1.25);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,1.8);sun.position.set(14,40,30);sun.target.position.set(MW/2,0,MH/2);scene.add(sun,sun.target);
-sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);{const c=sun.shadow.camera;c.left=-34;c.right=34;c.top=26;c.bottom=-26;c.near=1;c.far=110}sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1536:4096,IS_TOUCH?1536:4096);{const c=sun.shadow.camera;c.left=-34;c.right=34;c.top=26;c.bottom=-26;c.near=1;c.far=110}sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 const EMER=[];for(const [x,z] of [[12,10],[34,14],[24,26]]){const l=new THREE.PointLight(0xff2020,0,40,1.2);l.position.set(x,5,z);scene.add(l);EMER.push(l)}
 function resize(){const w=stage.clientWidth||960,h=stage.clientHeight||600;renderer.setSize(w,h,false);if(COMP)COMP.setSize(w,h);for(const c of [cam3,POD.cam,LOADS.cam]){c.aspect=w/h;c.updateProjectionMatrix()}}
 function std(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.72,metalness:0},o||{}))}
@@ -4719,7 +4747,7 @@ function loadRender(now){const t=now/1000,cyc=(t*.22)%1,x=-7+cyc*14;
   for(const [o,ox,run] of [[LOADS.thief,x,1],[LOADS.guard,x-1.8,1]]){const u=o.userData;o.position.set(ox,-1.75,0);o.rotation.y=Math.PI/2;animPerson(u,o,1,(t*14+ox)*10%100,0,1,now,1);u.body.rotation.x=.25}
   LOADS.guard.userData.armR.rotation.set(-1.5,0,0);LOADS.thief.userData.armR.rotation.set(-2.6,0,0);
   renderer.render(LOADS.scene,LOADS.cam)}
-if(store.gfx==null)store.gfx=1;try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
+if(store.gfx==null)store.gfx=IS_TOUCH?0:1;try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
 
 RENDER_READY=true;rebuildStore();
 
@@ -4904,13 +4932,13 @@ function leaveNet(){try{voiceStop();if(NET){if(NET.role=='client'&&NET.send)NET.
 const LOGO=`<div class="logo"><div class="tag">-100%</div><div class="l1">FIVE<span>FINGER</span></div><div class="l2">DISCOUNT</div></div>`;
 function langBtns(){return `<div class="langs"><button class="lg ${LANG=='es'?'on':''}" onclick="setLang('es');showMainMenu()">🇪🇸 ES</button><button class="lg ${LANG=='en'?'on':''}" onclick="setLang('en');showMainMenu()">🇬🇧 EN</button></div>`}
 function showMainMenu(){S='menu';VIEW=null;POD.on=false;musOn=true;$('over').classList.add('hidden');if(document.pointerLockElement)document.exitPointerLock();
-  menu(`<div class="mm">${LOGO}<div class="btns">${langBtns()}${IS_DEMO?`<button class="b big red" onclick="buyFull()">🛒 ${T_('FULL GAME · $1.99','JUEGO COMPLETO · 1,99 $')}</button>`:''}
+  menu(`<div class="mm">${LOGO}<div class="btns">${langBtns()}${IS_DEMO?`<button class="b big red" onclick="buyFull()">🛒 ${T_('FULL GAME · $1.99','JUEGO COMPLETO · 1,99 $')}</button><button class="b blue" style="font-size:14px;padding:8px 14px" onclick="menuCode()">🔑 ${T_('I have the full game','Ya lo he comprado: meter código')}</button>`:''}
    <button class="b big yellow" onclick="SFX.ui();menuOnline()">🌐 ${L('PLAY ONLINE')}</button>
    <button class="b big blue" onclick="SFX.ui();showHideout()">🕵️ ${T_('STORY: ONE WEEK','HISTORIA: UNA SEMANA')}</button>
    <button class="b big green" onclick="SFX.ui();showShop('deals')">🛍️ ${T_('SHOP & SEASON PASS','TIENDA Y PASE')}</button>
    <button class="b big pink" onclick="SFX.ui();menuHow()">❓ ${L('HOW TO PLAY')}</button>
    <button class="b big gray" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>
-   <div class="nm">${L('YOUR NAME')} <input id="nm" maxlength="14" placeholder="${L('Your name')}" value="${esc(store.name||'')}" onchange="store.name=this.value.trim();save()"></div></div></div><div class="ver">v1.8 · DEMO</div><div class="mmcoins" onclick="showShop('daily')">🪙 ${(ensureMeta(),store.coins)}${store.daily&&store.daily.list.some(d=>!d.cl&&d.p>=DAILY.find(x=>x[0]==d.id)[1])?' 🔔':''}</div>`,'wide')}
+   <div class="nm">${L('YOUR NAME')} <input id="nm" maxlength="14" placeholder="${L('Your name')}" value="${esc(store.name||'')}" onchange="store.name=this.value.trim();save()"></div></div></div><div class="ver">v1.9 ${IS_DEMO?'· DEMO':''}</div><div class="mmcoins" onclick="showShop('daily')">🪙 ${(ensureMeta(),store.coins)}${store.daily&&store.daily.list.some(d=>!d.cl&&d.p>=DAILY.find(x=>x[0]==d.id)[1])?' 🔔':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
@@ -5068,4 +5096,51 @@ var standalone=function(){return matchMedia('(display-mode: standalone)').matche
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!standalone())b.style.display='block'});
 b.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;b.style.display='none'})};
 addEventListener('appinstalled',function(){b.style.display='none'});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});})();</script></body></html>
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});})();</script><div id="tch"></div><div id="rot">📱↻<br><span id="rotTxt">Gira el móvil</span></div>
+<script>(function(){
+if(!IS_TOUCH)return;
+const H=document.documentElement;H.classList.add('touch');
+const T=document.getElementById('tch'),ui=document.getElementById('ui');
+function fit(){const z=Math.min(1,innerWidth/1060,innerHeight/680);ui.style.zoom=z;H.classList.toggle('portrait',innerHeight>innerWidth);const rt=document.getElementById('rotTxt');if(rt)rt.textContent=(typeof LANG!='undefined'&&LANG=='en')?'Turn your phone sideways':'Gira el móvil'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
+// first touch: audio + fullscreen + landscape lock
+let first=true;addEventListener('touchend',()=>{if(!first)return;first=false;try{if(typeof ac=='function')ac();if(typeof AC!='undefined'&&AC&&AC.state=='suspended')AC.resume()}catch(e){}
+  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const de=document.documentElement;
+  if(!sa&&de.requestFullscreen&&!document.fullscreenElement){de.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}},{passive:true});
+addEventListener('touchend',()=>{try{if(typeof AC!='undefined'&&AC&&AC.state=='suspended')AC.resume()}catch(e){}},{passive:true});
+const kd=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c,key:c})),ku=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c,key:c}));
+const es=()=>typeof LANG!='undefined'&&LANG=='es';
+// joystick + look
+const jb=document.createElement('div');jb.className='jb';jb.innerHTML='<div class="jk"></div>';const jk=jb.firstChild;
+const jh=document.createElement('div');jh.className='jhint';
+let joyId=null,jx=0,jy=0,lookId=null,lx=0,ly=0,usedJoy=false;
+function setJoy(dx,dy){const r=50,l=Math.hypot(dx,dy),k=l>r?r/l:1;dx*=k;dy*=k;jk.style.transform=`translate(${dx}px,${dy}px)`;const m=Math.hypot(dx,dy)/r;if(m<.18){TOUCH.fw=0;TOUCH.st=0;return}TOUCH.fw=-dy/r;TOUCH.st=dx/r;try{keys.ShiftLeft=runOn||m>.97}catch(e){}}
+T.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.target.closest('.tb'))continue;
+  if(joyId==null&&t.clientX<innerWidth*.42){joyId=t.identifier;jx=t.clientX;jy=t.clientY;jb.style.left=jx+'px';jb.style.top=jy+'px';jb.style.display='block';setJoy(0,0);usedJoy=true;jh.style.display='none'}
+  else if(lookId==null){lookId=t.identifier;lx=t.clientX;ly=t.clientY}}e.preventDefault()},{passive:false});
+T.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===joyId)setJoy(t.clientX-jx,t.clientY-jy);
+  else if(t.identifier===lookId){const dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;try{camH+=dx*.0075;camP=clamp(camP+dy*.006,-.5,1.1)}catch(er){}}}e.preventDefault()},{passive:false});
+function endT(e){for(const t of e.changedTouches){if(t.identifier===joyId){joyId=null;jb.style.display='none';TOUCH.fw=0;TOUCH.st=0;try{keys.ShiftLeft=runOn}catch(er){}}if(t.identifier===lookId)lookId=null}}
+T.addEventListener('touchend',endT);T.addEventListener('touchcancel',endT);
+// buttons
+let runOn=false,sig='',camI=0,emI=0;
+function B(id,ico,txt,pos,opt={}){return{id,ico,txt,pos,...opt}}
+function sets(){const v=typeof VIEW!='undefined'?VIEW:null,me=v&&v.me,lob=typeof NET!='undefined'&&NET&&NET.inLobby,on=typeof NET!='undefined'&&!!NET;
+  const top=[on?B('chat','💬',es()?'CHAT':'CHAT',[1,0],{sm:1,fn:()=>{try{chatOpen()}catch(e){}}}):B('pause','⏸',es()?'PAUSA':'PAUSE',[1,0],{sm:1,key:'Escape'}),B('view','👁',es()?'VISTA':'VIEW',[2,0],{sm:1,key:'KeyV'})];
+  if(lob)return{k:'lob',list:[...top,B('run','🏃',es()?'CORRER':'RUN',[250,16,1],{tog:1}),B('emo','😀',es()?'SALUDO':'EMOTE',[324,16,1],{fn:()=>{emI=emI%3+1;kd('Digit'+emI);setTimeout(()=>ku('Digit'+emI),80)}})]};
+  if(me&&me.qte)return{k:'qte',list:[...top],qte:1};
+  if(me&&me.role=='det')return{k:'det',list:[...top,B('E','🔍',es()?'REGISTRAR':'SEARCH',[16,16,1],{big:1,key:'KeyE'}),B('C','📡',es()?'ESCÁNER':'SCAN',[112,20,1],{key:'KeyC'}),B('F','🏷',es()?'OFERTA':'SALE',[16,112,1],{key:'KeyF'}),B('L','🔒',es()?'CERRAR':'LOCK',[90,112,1],{key:'KeyL'}),B('cam','📹',es()?'CÁMARA':'CAMERA',[186,20,1],{fn:()=>{camI=camI%6+1;kd('Digit'+camI);setTimeout(()=>ku('Digit'+camI),80)}}),B('run','🏃',es()?'CORRER':'RUN',[164,112,1],{tog:1})]};
+  return{k:'thief',list:[...top,B('E','🛒',es()?'COGER':'TAKE',[16,16,1],{big:1,key:'KeyE'}),B('Q','👖',es()?'BOLSILLO':'POCKET',[112,16,1],{big:1,key:'KeyQ',hold:1}),B('R','✂️',es()?'ALARMA':'TAG',[16,112,1],{key:'KeyR'}),B('X','↩️',es()?'DEVOLVER':'PUT BACK',[90,112,1],{key:'KeyX'}),B('Z','🥫',es()?'LANZAR':'THROW',[164,112,1],{key:'KeyZ'}),B('G','💨',es()?'HUMO':'SMOKE',[16,186,1],{key:'KeyG'}),B('run','🏃',es()?'CORRER':'RUN',[90,186,1],{tog:1})]}}
+let curK='';function place(el,b){const p=b.pos;if(p[1]===0&&p.length==2){el.style.right=((curK=='lob'?250:10)+(p[0]-1)*54)+'px';el.style.top='10px';return}el.style.right=p[0]+'px';el.style.bottom=p[1]+'px'}
+function render(st){curK=st.k;T.innerHTML='';T.appendChild(jb);T.appendChild(jh);jh.innerHTML=es()?'MUEVE<br>AQUÍ':'MOVE<br>HERE';jh.style.display=usedJoy?'none':'flex';
+  for(const b of st.list){const el=document.createElement('div');el.className='tb'+(b.big?' tbig':'')+(b.sm?' tsm':'')+(b.tog&&runOn?' on':'');el.innerHTML=`<i>${b.ico}</i>${b.txt}`;place(el,b);
+    el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('dn');
+      if(b.tog){runOn=!runOn;el.classList.toggle('on',runOn);try{keys.ShiftLeft=runOn}catch(er){}}
+      else if(b.fn)b.fn();else if(b.key){kd(b.key);if(!b.hold)setTimeout(()=>ku(b.key),90)}},{passive:false});
+    const up=e=>{e.preventDefault();el.classList.remove('dn');if(b.hold&&b.key)ku(b.key)};el.addEventListener('touchend',up,{passive:false});el.addEventListener('touchcancel',up,{passive:false});T.appendChild(el)}
+  if(st.qte){const q=document.createElement('div');q.className='qte';for(const k of ['Q','E','R','F']){const el=document.createElement('div');el.className='tb';el.textContent=k;el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();kd('Key'+k);setTimeout(()=>ku('Key'+k),80)},{passive:false});q.appendChild(el)}T.appendChild(q)}}
+function active(){try{if(typeof S=='undefined'||S!='play'||paused)return false;if(!ui.classList.contains('hidden')&&!ui.classList.contains('side'))return false;const cf=document.getElementById('chatF');if(cf&&cf.classList.contains('on'))return false;return true}catch(e){return false}}
+setInterval(()=>{const a=active();T.classList.toggle('on',a);if(!a){if(joyId!=null||TOUCH.fw||TOUCH.st){joyId=null;lookId=null;jb.style.display='none';TOUCH.fw=0;TOUCH.st=0}return}
+  const st=sets(),s2=st.k+(typeof LANG!='undefined'?LANG:'');if(s2!==sig){sig=s2;render(st)}},150);
+})();
+</script></body></html>
