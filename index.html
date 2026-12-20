@@ -3708,9 +3708,9 @@ async function handleOAuth(){const q=new URLSearchParams(location.search);
   try{const tr=await fetch('https://api.itch.io/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,code_verifier:saved.v,redirect_uri:APPURL,client_id:ITCH_CLIENT})});const tj=await tr.json();
     if(!tj.access_token)throw new Error('token');
     const r=await checkPost({action:'verify',token:tj.access_token,device:devId()});
-    showWhenMenu(()=>{if(r.skins)grantPremium();if(r.owned&&r.activated){store.full=1;store.fullCode=r.code;save();IS_DEMO=false;menu(unlockedMsg(r.code,r.user))}
+    showWhenMenu(()=>{if(r.skins)grantPremium();if(r.looks&&r.looks.length)grantLooks(r.looks);if(r.owned&&r.activated){store.full=1;store.fullCode=r.code;save();IS_DEMO=false;menu(unlockedMsg(r.code,r.user))}
       else if(r.owned){menuOwn(r.err=='too many devices'?T_('This purchase is already active on 3 devices.','Esta compra ya está activada en 3 dispositivos.'):T_('Could not activate, try again.','No se pudo activar, inténtalo otra vez.'))}
-      else if(r.skins){menu(`<div class="card"><h2>💎 ${T_('PREMIUM SKINS UNLOCKED!','¡SKINS PREMIUM DESBLOQUEADAS!')}</h2><p>${T_('Find them in Shop → Premium.','Las tienes en Tienda → Premium.')}</p><button class="b big yellow" onclick="showShop('premium')">💎 ${T_('SEE THEM','VERLAS')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
+      else if(r.skins||(r.looks&&r.looks.length)){menu(`<div class="card"><h2>💎 ${T_('PREMIUM SKINS UNLOCKED!','¡SKINS PREMIUM DESBLOQUEADAS!')}</h2><p>${T_('Find them in Shop → Premium.','Las tienes en Tienda → Premium.')}</p><button class="b big yellow" onclick="showShop('premium')">💎 ${T_('SEE THEM','VERLAS')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
       else menuOwn(T_(`The itch.io account <b>${esc(r.user||'?')}</b> hasn't bought the game yet.`,`La cuenta de itch.io <b>${esc(r.user||'?')}</b> todavía no ha comprado el juego.`))})
   }catch(e){showWhenMenu(()=>menuOwn(T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.')))}}
 addEventListener('load',()=>{try{handleOAuth()}catch(e){}});
@@ -3779,7 +3779,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.0';
+;const BUILD_VER='5.1';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -5183,7 +5183,7 @@ function updCone(m,px,py,a,state,dark){const pos=m.geometry.attributes.position.
 
 // =============== CHARACTERS (merged, vertex-coloured) ===============
 const VCMAT=artRimMat(std({vertexColors:true,roughness:.5}));
-const G_SM=new THREE.SphereGeometry(1,8,6),G_SPH=new THREE.SphereGeometry(1,14,10),G_HAIR=new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*.56),G_CAP=new THREE.CapsuleGeometry(1,1,6,12),G_CYL=new THREE.CylinderGeometry(1,1,1,18),G_CONE=new THREE.ConeGeometry(1,1,16),G_BOX=new THREE.BoxGeometry(1,1,1),G_TOR=new THREE.TorusGeometry(1,.16,6,16);
+const G_SM=new THREE.SphereGeometry(1,8,6),G_SPH=new THREE.SphereGeometry(1,14,10),G_HAIR=new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*.56),G_CAP=new THREE.CapsuleGeometry(1,1,6,12),G_CYL=new THREE.CylinderGeometry(1,1,1,18),G_CONE=new THREE.ConeGeometry(1,1,16),G_BOX=new THREE.BoxGeometry(1,1,1),G_TOR=new THREE.TorusGeometry(1,.16,6,16),G_SMILE=new THREE.TorusGeometry(1,.3,6,16,Math.PI);
 const VEST=ctex(256,128,(x)=>{x.fillStyle='#16181f';x.fillRect(0,0,256,128);x.fillStyle='#ffd23f';x.fillRect(0,10,256,8);x.fillRect(0,110,256,8);x.fillStyle='#fff';x.font=`900 44px ${FNT}`;x.textAlign='center';x.fillText('SECURITY',128,80)});
 function makePerson(id,det,target=scene){
   const L=lookOf(id),r=mulberry(numId(id)*31+7),grp=new THREE.Group();
@@ -5196,8 +5196,8 @@ function makePerson(id,det,target=scene){
   if(det){add(G_SPH,'#16181f',0,.82,0,.34*fat+.012,.33,.28*fat+.012);add(G_BOX,'#f1c40f',.15,.98,.26*fat,.07,.08,.02)}
   add(G_CYL,skin,0,1.1,0,.09,.12,.09);
   const hy=1.38;add(G_SPH,skin,0,hy,0,.3,.29,.28);add(G_SM,skin,-.29,hy,0,.06,.08,.05);add(G_SM,skin,.29,hy,0,.06,.08,.05);
-  for(const ex of [-.105,.105]){add(G_SPH,'#ffffff',ex,hy+.03,.225,.09,.11,.065);add(G_SM,'#3b2a1a',ex,hy+.025,.275,.05,.06,.03);add(G_SM,'#000',ex,hy+.025,.29,.028,.034,.02);add(G_SM,'#fff',ex+.018,hy+.05,.3,.013,.013,.01);add(G_BOX,det?'#222':hc,ex,hy+.155,.25,.11,.028,.03,0,0,ex<0?.15:-.15)}
-  add(G_SM,shade(skin,-.06),0,hy-.035,.285,.055,.048,.045);add(G_SM,'#8e3b3b',0,hy-.13,.245,.07,.022,.02);add(G_SM,'#ff9b9b',-.18,hy-.06,.21,.05,.03,.02);add(G_SM,'#ff9b9b',.18,hy-.06,.21,.05,.03,.02);
+  for(const ex of [-.105,.105]){add(G_SPH,'#ffffff',ex,hy+.03,.225,.086,.102,.065);add(G_SM,'#5a3a22',ex,hy+.022,.272,.06,.07,.036);add(G_SM,'#2a1a0e',ex,hy+.022,.284,.042,.05,.03);add(G_SM,'#050505',ex,hy+.022,.294,.028,.034,.022);add(G_SM,'#fff',ex+.02,hy+.052,.31,.019,.019,.012);add(G_SM,'#fff',ex-.016,hy+.002,.308,.009,.009,.008);add(G_BOX,det?'#222':shade(hc,-.12),ex,hy+.165,.25,.12,.036,.035,0,0,ex<0?.18:-.18)}
+  add(G_SM,shade(skin,-.06),0,hy-.035,.285,.055,.048,.045);add(G_SMILE,'#7a2632',0,hy-.105,.258,.062,.05,.05,-.25,0,Math.PI);add(G_SM,'#ff9b9b',-.18,hy-.06,.21,.05,.03,.02);add(G_SM,'#ff9b9b',.18,hy-.06,.21,.05,.03,.02);
   if(glasses){const gc=L.glT==3?'#ff4fa3':'#111';for(const ex of [-.105,.105]){if(L.glT==4){if(ex>0){add(G_TOR,'#d4af37',ex,hy+.03,.305,.1,.1,.1);add(G_CYL,'#d4af37',ex+.08,hy-.12,.3,.006,.3,.006)}continue}if(L.glT==1)add(G_TOR,gc,ex,hy+.03,.305,.095,.095,.095);else add(L.glT==3?G_CONE:G_SPH,gc,ex,hy+.03,.3,.1,L.glT==3?.1:.075,.03)}if(L.glT!=4)add(G_BOX,gc,0,hy+.045,.305,.06,.016,.01)}
   if(det){add(G_CYL,'#16181f',0,hy+.22,0,.3,.13,.3);add(G_BOX,'#16181f',0,hy+.17,.25,.34,.035,.24);add(G_BOX,'#f1c40f',0,hy+.25,.3,.08,.07,.01)}
   else if(L.hat){const t=L.hatT,hcol=['',L.shirt,'#c0392b','#8d5a3b','#151515','#d4af37','#ffffff','#ff4fa3','#151515','#8d99a6','#d62828','#ffe066'][t]||hc;
@@ -5415,7 +5415,7 @@ const _artApplyGfx0=artApplyGfx;artApplyGfx=function(){_artApplyGfx0();const q=s
 // ================= FFD v5 PREMIUM OUTFITS =================
 // Each premium look now has its own textured clothes + 3D accessories (not just recoloured basics).
 COS.shirt.push(['#5a1a8a',-2],['#d4af38',-2],['#0d0d0f',-2],['#2b3cff',-2]);COS.pants.push(['#0d0d0f',-2],['#1d2a6b',-2]);
-PLOOKS[4].s='#5a1a8a';PLOOKS[1].s='#00ffd0';PLOOKS[1].p='#0b0b16';PLOOKS[1].ht=0;PLOOKS[3].ht=0;PLOOKS[0].ht=0;PLOOKS[0].gl=0;
+PLOOKS[4].s='#5a1a8a';PLOOKS[1].s='#00ffd0';PLOOKS[1].p='#0b0b16';PLOOKS[1].ht=0;PLOOKS[3].ht=0;PLOOKS[0].ht=0;PLOOKS[0].gl=0;PLOOKS[1].gl=0;PLOOKS[2].gl=0;PLOOKS[4].gl=0;
 PLOOKS.push({e:'📱',n:['Grasael','Grasael'],s:'#0d0d0f',p:'#0d0d0f',h:'#151515',ht:1,gl:0},
             {e:'🍓',n:['Frutti Ice','Frutti Ice'],s:'#2b3cff',p:'#1d2a6b',h:'#6b3e26',ht:0,gl:0});
 const _lookIdx0=lookIdx;lookIdx=function(L){const k=_lookIdx0(L);k.look=PLOOKS.indexOf(L)+1;return k};
@@ -5454,18 +5454,31 @@ function sk5Tex(k){if(SK5.tex[k])return SK5.tex[k];let t;
      x.fillStyle='#ffe066';for(let i=0;i<9;i++)x.fillRect(cx-s*.6+(i%3)*s*.55,cy-s*.3+Math.floor(i/3)*s*.45,2.5,3.5);x.fillStyle='#2fbf4a';for(let a=-2;a<=2;a++){x.beginPath();x.ellipse(cx+a*s*.25,cy-s*.75,s*.22,s*.12,a*.5,0,7);x.fill()}};
    const mango=(cx,cy,s)=>{x.fillStyle='#ffb21e';x.beginPath();x.roundRect(cx-s,cy-s,s*2,s*2,s*.4);x.fill();x.fillStyle='#ffd25e';x.beginPath();x.roundRect(cx-s+3,cy-s+3,s,s*.7,s*.3);x.fill()};
    const dragon=(cx,cy,r)=>{x.fillStyle='#ff2f8f';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#fff4f8';x.beginPath();x.arc(cx,cy,r*.8,0,7);x.fill();x.fillStyle='#111';const rr=mulberry(cx|0);for(let i=0;i<22;i++){const a=rr()*7,d=rr()*r*.7;x.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,2,2)}};
-   // the chest print (centred on the front) and scattered fruit on the back/sides
-   x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.arc(F,118,64,0,7);x.fill();x.fillStyle='#ffffff';x.beginPath();x.arc(F,114,60,0,7);x.fill();
-   const g2=x.createRadialGradient(F,114,10,F,114,58);g2.addColorStop(0,'#5fd0ff');g2.addColorStop(1,'#ff4fa3');x.fillStyle=g2;x.beginPath();x.arc(F,114,55,0,7);x.fill();
-   straw(F-22,104,16);berry(F+20,98,11);berry(F+30,116,9);mango(F+10,134,10);dragon(F-20,140,12);ice(F+34,140,8);ice(F-38,84,7);
-   x.fillStyle='#fff';x.font=`900 26px ${FNT}`;x.textAlign='center';x.lineWidth=5;x.strokeStyle='#1d1060';x.strokeText('FRUTTI ICE',F,205);x.fillText('FRUTTI ICE',F,205);
+   // the chest print: an original slushie-cup monster (no text)
+   x.save();x.translate(F,118);
+   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.roundRect(-34,-66,72,140,18);x.fill();
+   const cg=x.createLinearGradient(0,-60,0,70);cg.addColorStop(0,'#5fd0ff');cg.addColorStop(.5,'#8a5cff');cg.addColorStop(1,'#ff3d8f');x.fillStyle=cg;x.beginPath();x.moveTo(-30,-48);x.lineTo(30,-48);x.lineTo(24,68);x.lineTo(-24,68);x.closePath();x.fill();
+   x.strokeStyle='#ffffff';x.lineWidth=3;x.stroke();
+   x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(0,-50,34,16,0,Math.PI,0);x.fill();x.fillStyle='#ffffff';x.fillRect(-36,-52,72,6);
+   x.strokeStyle='#ffe066';x.lineWidth=5;x.beginPath();x.moveTo(8,-62);x.lineTo(18,-92);x.stroke();
+   // ice cubes on the lid
+   x.fillStyle='rgba(225,248,255,.95)';x.save();x.translate(-14,-62);x.rotate(.3);x.fillRect(-7,-7,14,14);x.restore();x.save();x.translate(-26,-56);x.rotate(-.4);x.fillRect(-5,-5,10,10);x.restore();
+   // the monster face on the cup: two big eyes, grin with little fangs, tongue
+   for(const ex of [-11,11]){x.fillStyle='#ffffff';x.beginPath();x.arc(ex,-8,10,0,7);x.fill();x.fillStyle='#ff9f1c';x.beginPath();x.arc(ex+2,-6,6,0,7);x.fill();x.fillStyle='#1a0b2e';x.beginPath();x.arc(ex+2,-6,3,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex+4,-9,1.6,0,7);x.fill()}
+   x.fillStyle='#ffe066';x.beginPath();x.moveTo(-24,-22);x.lineTo(-2,-16);x.lineTo(-24,-14);x.fill();x.beginPath();x.moveTo(24,-22);x.lineTo(2,-16);x.lineTo(24,-14);x.fill();
+   x.fillStyle='#2a0b3d';x.beginPath();x.moveTo(-18,14);x.quadraticCurveTo(0,40,18,14);x.closePath();x.fill();
+   x.fillStyle='#ffffff';for(const tx of [-12,-4,4,12]){x.beginPath();x.moveTo(tx-3,15+Math.abs(tx)*.2);x.lineTo(tx+3,15+Math.abs(tx)*.2);x.lineTo(tx,22);x.fill()}
+   x.fillStyle='#ff5c8a';x.beginPath();x.ellipse(4,28,7,5,.3,0,7);x.fill();
+   // fruit around the cup
+   x.restore();
+   straw(F-52,92,13);berry(F+50,84,10);berry(F+58,102,8);mango(F+48,150,9);dragon(F-50,152,11);ice(F+56,126,7);ice(F-58,120,6);
    for(let i=0;i<10;i++){const cx=260+rg()*240,cy=20+rg()*210,f=i%4;if(f==0)berry(cx,cy,9);else if(f==1)straw(cx,cy,12);else if(f==2)mango(cx,cy,9);else ice(cx,cy,8)}});
  t.anisotropy=4;SK5.tex[k]=t;return t}
 function sk5Mat(k,o){const key=k+JSON.stringify(o||{});if(SK5.mat[key])return SK5.mat[key];
  const m=std(Object.assign({map:sk5Tex(k),roughness:k=='king'?.45:.75},o||{}));if(k=='neon'||k=='galaxy'){m.emissiveMap=sk5Tex(k);m.emissive=new THREE.Color(0xffffff);m.emissiveIntensity=k=='neon'?.55:.35}
  SK5.mat[key]=m;return m}
-const SK5G={shell:new THREE.SphereGeometry(1,28,18,0,Math.PI*2,0,Math.PI*.8),hood:new THREE.SphereGeometry(1,22,14,Math.PI/2+.95,Math.PI*2-1.9,0,Math.PI*.72),
- mask:new THREE.SphereGeometry(1,20,10,Math.PI/2-1.1,2.2,Math.PI*.52,Math.PI*.28),helm:new THREE.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI*.5),
+const SK5G={shell:new THREE.SphereGeometry(1,28,18,0,Math.PI*2,0,Math.PI*.8),hood:new THREE.SphereGeometry(1,22,14,Math.PI/2+1.3,Math.PI*2-2.6,0,Math.PI*.7),
+ mask:new THREE.SphereGeometry(1,20,10,Math.PI/2-1.25,2.5,Math.PI*.58,Math.PI*.3),helm:new THREE.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI*.5),
  cape:new THREE.CylinderGeometry(.42,.62,.95,20,1,true,Math.PI*.62,Math.PI*.76),cup:new THREE.CylinderGeometry(.075,.055,.2,16,1,true)};
 function sk5Glow(c){return new THREE.MeshBasicMaterial({color:c,toneMapped:false})}
 function sk5Add(par,geo,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,shadow=true){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);o.castShadow=shadow;par.add(o);return o}
@@ -5519,6 +5532,25 @@ function nameTry(el){const v=(el.value||'').trim().slice(0,14);if(!v||(v===store
  const d=new Date();d.setMonth(d.getMonth()+5);const until=d.toLocaleDateString(LANG=='es'?'es-ES':'en-GB',{day:'numeric',month:'long',year:'numeric'});
  nameModal(`⚠️ ${T_('Careful!','¡Atención!')}`,T_(`Your name will be <b>${esc(v)}</b>.<br>You can only change it once: after this you <b>can't change it for 5 months</b> (until ${until}).`,`Tu nombre será <b>${esc(v)}</b>.<br>Solo se puede cambiar una vez: después <b>no podrás cambiarlo hasta dentro de 5 meses</b> (hasta el ${until}).`),
   [[T_('Cancel','Cancelar'),'gray',()=>{el.value=store.nameAuto?'':(store.name||'')}],[T_('Confirm name','Confirmar nombre'),'green',()=>{store.name=v;store.nameT=Date.now();delete store.nameAuto;save();try{showMainMenu()}catch(e){}}]])}
+
+// ================= per-outfit sales: 1.99 each, 2-pack 2.99, full pack 4.99 =================
+const LOOKURL=['ffd-skin-vigilante-nocturno','ffd-skin-corredor-neon','ffd-skin-galaxia','ffd-skin-comando','ffd-skin-rey-del-barrio','ffd-skin-grasael','ffd-skin-frutti-ice'].map(s=>'https://tidysheetsco.itch.io/'+s);
+const DUOURL='https://tidysheetsco.itch.io/ffd-pack-grasael-frutti-ice';
+function ownsLook(i){return !!store.premium||!!(store.looks&&store.looks[i+1])}
+function grantLooks(a){store.looks=store.looks||{};store.owned=store.owned||{};for(const n of a){store.looks[n]=1;const L=PLOOKS[n-1];if(L){const k=lookIdx(L);for(const c in k)if(c!='look')store.owned[c+k[c]]=1}}save()}
+function openUrl(u){try{window.open(u,'_blank')}catch(e){location.href=u}}
+wearLook=function(i){if(!ownsLook(i)){SHOP.msg=T_('Buy this outfit first.','Compra primero este traje.');return showShop()}const k=lookIdx(PLOOKS[i]);store.owned=store.owned||{};for(const c in k)if(c!='look')store.owned[c+k[c]]=1;store.skin=Object.assign(store.skin||{},k);SHOP.prev=null;save();SFX.ui();menuMeRefresh();showShop()};
+async function trySkinCode(v){v=(v||'').toUpperCase().replace(/\s/g,'');if(!/^SKN-\d+-[0-9A-F]{8}$/.test(v)){SHOP.msg=T_('That code is not valid.','Ese código no es válido.');return showShop('premium')}
+ SHOP.msg='⏳ '+T_('Checking…','Comprobando…');showShop('premium');
+ try{const r=await checkPost({action:'skincode',code:v,device:devId()});if(r.ok){grantPremium();SHOP.msg='🎉 '+T_('All premium outfits unlocked!','¡Todas las skins premium desbloqueadas!')}else SHOP.msg=r.err=='too many devices'?T_('That code is already used on 3 devices.','Ese código ya se ha usado en 3 dispositivos.'):T_('That code is not valid.','Ese código no es válido.')}catch(e){SHOP.msg=T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.')}showShop('premium')}
+{const tc0=tryCode;tryCode=function(){const v=(($('ucode')||{}).value||'').toUpperCase().trim();if(v.startsWith('SKN-'))return trySkinCode(v);return tc0()}}
+premiumBody=function(){const all=!!store.premium;return `<div class="passhd"><div><b>💎 ${T_('PREMIUM OUTFITS','SKINS PREMIUM')}</b><br><small>${T_('Each outfit $1.99 · unlocked forever on all your devices with your itch.io account.','Cada traje 1,99 $ · para siempre en todos tus dispositivos con tu cuenta de itch.io.')}</small></div><div class="lvl">${all?'✔':'1,99 $'}</div></div>
+ <div class="grid">${PLOOKS.map((L,i)=>{const own=ownsLook(i);return `<div class="it" onclick="tryLook(${i})"><span class="sw" style="width:46px;height:46px;font-size:28px;background:linear-gradient(135deg,${L.s},${L.p})">${L.e}</span><small>${T_(L.n[0],L.n[1])}</small>${own?`<button class="mini g" onclick="event.stopPropagation();wearLook(${i})">${T_('Wear','Poner')}</button>`:`<button class="mini" onclick="event.stopPropagation();openUrl(LOOKURL[${i}])">🛒 1,99 $</button>`}</div>`}).join('')}</div>
+ ${all?`<p style="color:#7dff9a">✔ ${T_('All premium outfits unlocked — thanks for supporting the game!','Tienes todas las skins premium: ¡gracias por apoyar el juego!')}</p>`:`
+ <div class="row" style="flex-wrap:wrap;gap:8px"><button class="b big yellow" onclick="openUrl(SKINSURL)">🔥 ${T_('ALL 7 OUTFITS · $4.99','LAS 7 SKINS · 4,99 $')}</button><button class="b blue" onclick="openUrl(DUOURL)">📱🍓 ${T_('Grasael + Frutti Ice · $2.99','Grasael + Frutti Ice · 2,99 $')}</button></div>
+ <button class="b green" onclick="menuOwn()">🔓 ${T_('I already bought it','Ya lo he comprado')}</button>
+ <div class="row"><input id="skcode" maxlength="24" placeholder="SKN-0000-XXXXXXXX" style="text-transform:uppercase;width:220px"><button class="b blue" onclick="trySkinCode($('skcode').value)">🎁 ${T_('Use code','Usar código')}</button></div>`}
+ <small>${T_('Tap an outfit to preview it. NPCs also wear these outfits sometimes, so you still blend in.','Toca un traje para probártelo. Los NPCs también llevan a veces estos trajes, así que sigues pasando desapercibido.')}</small>`};
 
 {const _ap5=artPass;artPass=function(){_ap5();artContactAO()}}
 if(store.gfx5==null){store.gfx5=1;if(store.gfx!==2)store.gfx=1;save()}if(store.gfx==null){store.gfx=1;save()}try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
@@ -5726,7 +5758,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.0 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.1 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
