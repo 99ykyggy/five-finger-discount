@@ -3786,7 +3786,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.3';
+;const BUILD_VER='5.4';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -5652,6 +5652,14 @@ const RSKIN=(()=>{const pick=(c,max)=>{const ok=COS[c].map((q,i)=>[q,i]).filter(
 function skinIsDefault(k){return !k||!(k.shirt||k.pants||k.hair||k.hat||k.glasses||k.look)}
 mySkin=function(){const k=store.skin||{};return skinStrOf(skinIsDefault(k)?Object.assign({},k,RSKIN):k)};
 
+// ================= gift links: ?code=FFD-... or ?code=SKN-... unlocks on open =================
+(function(){try{const q=new URLSearchParams(location.search);const c=(q.get('code')||'').toUpperCase().trim();if(!c)return;
+ q.delete('code');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+ showWhenMenu(async()=>{if(/^SKN-/.test(c))return trySkinCode(c);if(store.full){menu(unlockedMsg(store.fullCode||c));return}
+  menu(`<div class="card"><h2>🎁 ${T_('Unlocking your gift…','Desbloqueando tu regalo…')}</h2></div>`);
+  try{const r=await checkPost({action:'activate',code:c,device:devId()});if(r.ok){store.full=1;store.fullCode=c;save();IS_DEMO=false;menu(unlockedMsg(c))}
+   else menuOwn(r.err=='too many devices'?T_('This gift link was already used on 3 devices.','Este enlace de regalo ya se ha usado en 3 dispositivos.'):T_('That gift link is not valid.','Ese enlace de regalo no es válido.'))}catch(e){menuOwn(T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.'))}})}catch(e){}})();
+
 {const _ap5=artPass;artPass=function(){_ap5();artContactAO()}}
 if(store.gfx5==null){store.gfx5=1;if(store.gfx!==2)store.gfx=1;save()}if(store.gfx==null){store.gfx=1;save()}try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
 
@@ -5858,7 +5866,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.3 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.4 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
