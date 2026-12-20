@@ -3786,7 +3786,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.4';
+;const BUILD_VER='5.5';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -4987,7 +4987,7 @@ function buildStore(){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GRID[y][x]==7){const cx=x+.5,cz=y+.5;box(.98,.85,.98,'#f4f7f9',cx,.425,cz);box(.98,.06,.98,'#2e86de',cx,.86,cz,null,false);const gl=new THREE.Mesh(BOX,glass);gl.scale.set(.92,.04,.92);gl.position.set(cx,.9,cz);SP.add(gl);
     const r=mulberry(x*5+y);fillRun(x<17?3:6,cx-.4,cz-.2,cx+.4,cz-.2,.62,0,r);fillRun(x<17?3:6,cx-.4,cz+.2,cx+.4,cz+.2,.62,0,r)}
   // checkouts
-  TILLS.forEach((tx,i)=>artCheckout(tx+.5,i,{ins,plane,pick2}));
+  TILLS.forEach((tx,i)=>artCheckout(tx+.5,i,{ins,plane,pick2}));if(MAP.id=='prison')for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GRID[y][x]==13){const cx=x+.5,cz=y+.5;box(.98,.08,.98,'#8b5a2b',cx,.84,cz);box(.9,.7,.9,'#5b6470',cx,.4,cz);box(.92,.04,.92,'#3a3f47',cx,.1,cz,null,false);if((x+y)%3==0){box(.12,.14,.2,'#2f3a46',cx+.32,.95,cz);box(.06,.04,.3,'#9aa4ad',cx+.32,1.05,cz)}const t=MAP.typeFor(13,x,y,x,y,()=>.5,()=>0),r_=mulberry(x*13+y);product(t,cx-.2,.88,cz,r_()*6.3,r_);product(t,cx+.12,.88,cz,r_()*6.3,r_)}
   // bakery + cafe
   for(let x=45;x<=53;x++){if(MAP.id!='market'){box(.98,1,.98,MAP.id=='zoo'?'#ff77a8':'#20263a',x+.5,.5,24.5);if(MAP.id=='zoo')for(let k=0;k<3;k++)ins('cyl',x+.2+k*.3,1.08,24.5,.22,.16,.22,['#ffb6c1','#fff2a8','#8b4513','#7dff9a'][(x+k)%4]);else ins('box',x+.5,1.03,24.5,.5,.03,.35,'#555');continue}box(.98,1,.98,'#8d5a3b',x+.5,.5,24.5);const gl=new THREE.Mesh(BOX,glass);gl.scale.set(.96,.5,.8);gl.position.set(x+.5,1.25,24.5);SP.add(gl);for(let k=0;k<3;k++)ins('cap',x+.2+k*.3,1.1,24.5,.12,.12,.12,k%2?'#d9a066':'#c68642',0,Math.PI/2)}
   if(MAP.id=='market')box(9,.8,.5,'#6d4c41',49.5,1.6,32.6);if(MAP.id=='market')for(let x=46;x<=53;x++)for(let k=0;k<3;k++)ins('cap',x,2.15+k*.0,32.5,.14,.16,.14,'#d9a066',0,Math.PI/2);
@@ -5866,7 +5866,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.4 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.5 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
