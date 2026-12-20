@@ -3767,7 +3767,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='4.5';
+;const BUILD_VER='4.6';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -3921,11 +3921,11 @@ function artPlants(P){const S=(x,y)=>x<0||y<0||x>=MW||y>=MH?1:GRID[y][x];const p
 // ---------- per-map lighting ----------
 function artLight(){const P=ARTP[MAP.id]||ARTP.market;SKY.setHex(P.hz);BASEH=P.H;BASES=P.S;hemi.color.setHex(P.hemiS);hemi.groundColor.setHex(P.hemiG);sun.color.setHex(P.sun);renderer.toneMappingExposure=.95;if(scene.fog){scene.fog.far=MAP.outdoor?190:210}}
 function artPass(){ART.glows=[];const P=ARTP[MAP.id]||ARTP.market;const steps=[()=>artStoreDetails(P),()=>artAisleSigns(),()=>artSky(P),()=>artFloors(P),()=>artCity(P,SP),()=>artCeil(P),()=>artWalls(P),()=>artPlants(P)];for(const f of steps){try{f()}catch(e){console.error('art',e)}}}
-function artTick(){if(!ART.glows.length)return;const d=typeof darkK=='number'?darkK:0;const lo=!store.gfx;for(const m of ART.glows){if(lo){m.visible=false;continue}if(m.userData.indoor||1){const o=m.userData.op*(m.userData.indoor?(1-d*.92):1)*(store.gfx==2?1.25:1);if(m.material)m.material.opacity=o;m.visible=o>.01}}if(ART.sky)ART.sky.material.color.setScalar(1-d*.85)}
+function artTick(){if(!ART.glows.length)return;const d=typeof darkK=='number'?darkK:0;const lo=false;for(const m of ART.glows){if(m.userData.indoor||1){const o=m.userData.op*(m.userData.indoor?(1-d*.92):1)*[.75,1,1.3][store.gfx||0];if(m.material)m.material.opacity=o;m.visible=o>.01}}if(ART.sky)ART.sky.material.color.setScalar(1-d*.85)}
 
 // ---------- characters: rim light, outlines, contact shadow ----------
 function artRimMat(m){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 vN=normalize(normal);float rim=pow(1.0-clamp(abs(dot(vN,normalize(vViewPosition))),0.0,1.0),2.6);outgoingLight+=rim*0.42*vec3(1.0,0.96,0.9)*(0.4+0.6*totalDiffuse);}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'rim1';return m}
-let OUTMAT=null;function artOutline(mesh){try{if(IS_TOUCH||!store.gfx)return;if(!OUTMAT){OUTMAT=new THREE.MeshBasicMaterial({color:0x1b1235,side:THREE.BackSide});OUTMAT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normal*0.018;')};OUTMAT.customProgramCacheKey=()=>'out1'}const o=new THREE.Mesh(mesh.geometry,OUTMAT);o.castShadow=false;o.receiveShadow=false;mesh.add(o)}catch(e){}}
+let OUTMAT=null;function artOutline(mesh){try{if(!store.gfx||(IS_TOUCH&&store.gfx<2))return;if(!OUTMAT){OUTMAT=new THREE.MeshBasicMaterial({color:0x1b1235,side:THREE.BackSide});OUTMAT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normal*0.018;')};OUTMAT.customProgramCacheKey=()=>'out1'}const o=new THREE.Mesh(mesh.geometry,OUTMAT);o.castShadow=false;o.receiveShadow=false;mesh.add(o)}catch(e){}}
 let BLOBMAT=null;function artBlob(grp){try{if(!BLOBMAT){const t=ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});BLOBMAT=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}const b=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95).rotateX(-Math.PI/2),BLOBMAT);b.position.y=.012;b.renderOrder=1;grp.add(b)}catch(e){}}
 
 // ---------- shelves: pegboard + price-tag strips + aisle number signs ----------
@@ -3941,9 +3941,9 @@ function artAisleSigns(){if(!GONDOLAS||!GONDOLAS.length)return;const g=CEIL||SP;
 function artMenuCam(now){const t=now/1000;const a=Math.sin(t*.09)*.42,r=3.9+Math.sin(t*.13)*.25;const tx=27.2,tz=28.6;cam3.position.set(tx+Math.sin(a)*r,1.75+Math.sin(t*.21)*.18,tz+Math.cos(a)*r);cam3.lookAt(tx+Math.sin(t*.07)*.4,1.15,tz)}
 
 // ---------- graphics tiers ----------
-function artApplyGfx(){const q=store.gfx||0,dpr=devicePixelRatio||1;const pr=IS_TOUCH?[.9,1.25,1.7][q]:[.85,1.4,2][q];renderer.setPixelRatio(Math.min(dpr,pr));
- const sm=IS_TOUCH?[1024,1536,2048][q]:[1536,2560,4096][q];if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
- renderer.shadowMap.type=q==0?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.needsUpdate=true;
+function artApplyGfx(){const q=store.gfx||0,dpr=devicePixelRatio||1;const pr=IS_TOUCH?[1.5,2,2.5][q]:[1.25,1.75,2.5][q];renderer.setPixelRatio(Math.min(dpr,pr));
+ const sm=IS_TOUCH?[1536,2048,3072][q]:[2048,3072,4096][q];if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;scene.environmentIntensity=[.5,.6,.75][q];renderer.shadowMap.needsUpdate=true;
  if(ART.glows)for(const m of ART.glows)if(m.isSprite)m.scale.setScalar(m.userData.s0||(m.userData.s0=m.scale.x));
  try{if(typeof resize=='function')setTimeout(resize,0)}catch(e){}}
 function artOutPass(){const OP=new THREE.OutputPass();OP.render=function(r,w,rb){this.uniforms.tDiffuse.value=rb.texture;this.uniforms.toneMappingExposure.value=r.toneMappingExposure*1.16;if(!this._fx){this.material.defines={ACES_FILMIC_TONE_MAPPING:''};this.material.needsUpdate=true;this._fx=1}r.setRenderTarget(this.renderToScreen?null:w);this.fsQuad.render(r)};return OP}
@@ -5264,7 +5264,7 @@ function loadRender(now){const t=now/1000,cyc=(t*.22)%1,x=-7+cyc*14;
   for(const [o,ox,run] of [[LOADS.thief,x,1],[LOADS.guard,x-1.8,1]]){const u=o.userData;o.position.set(ox,-1.75,0);o.rotation.y=Math.PI/2;animPerson(u,o,1,(t*14+ox)*10%100,0,1,now,1);u.body.rotation.x=.25}
   LOADS.guard.userData.armR.rotation.set(-1.5,0,0);LOADS.thief.userData.armR.rotation.set(-2.6,0,0);
   renderer.render(LOADS.scene,LOADS.cam)}
-if(store.gfx4==null){store.gfx4=1;store.gfx=IS_TOUCH?0:1}if(store.gfx==null)store.gfx=IS_TOUCH?0:1;try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
+if(store.gfx5==null){store.gfx5=1;if(store.gfx!==2)store.gfx=1;save()}if(store.gfx==null){store.gfx=1;save()}try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
 
 RENDER_READY=true;rebuildStore();
 
@@ -5469,7 +5469,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v4.5 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v4.6 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
@@ -5520,9 +5520,9 @@ const STORES=["Corner Market","FreshCo","ValuMax","MegaMart","Hypermarket","Gour
 function storyMaps(day){if(!storyMaps.c||storyMaps.c.d!==day){const ORDER=['market','tech','zoo','airport','prison','tech','airport'];const feat=ORDER[(day-1)%ORDER.length];const rest=Object.keys(MAPS).filter(k=>k!==feat).sort(()=>R()-.5);storyMaps.c={d:day,m:[rest[0],rest[1],feat]}}return storyMaps.c.m}
 const STORENM={market:['FreshCo','ValuMax','MegaMart','Corner Market'],tech:['ElectroCity','PixelPlanet','GadgetHub'],zoo:['Safari Park','Wild Kingdom','Zoo Gift Shop'],airport:['Terminal 2','SkyShop','Duty Free Plaza'],prison:['Iron Bay','Block C','The Yard']};
 function genOffers(day){const nm=STORES.slice().sort(()=>R()-.5);return[0,1,2].map(tier=>{const diff=clamp(day-2+tier,0,4),ks=['nosy','slow','wiring','double'],mods=[];if(R()<.7)mods.push(pick(ks));if(diff>=2&&R()<.7)mods.push('undercover');
-  const mp=IS_DEMO?'market':storyMaps(day)[tier];return{tier,diff,map:mp,name:null,pay:[110,170,250][tier]+day*20+ri(0,4)*5,tg:3+(tier==2?1:0)+(day>=5?1:0),mods:[...new Set(mods)]}}).map((o,i)=>(o.name=MAPS[o.map].name[LANG]+' · '+pick(STORENM[o.map]||nm),o))}
+  const mp=IS_DEMO?'market':storyMaps(day)[tier];return{tier,diff,map:mp,name:null,pay:[110,170,250][tier]+day*20+ri(0,4)*5,tg:3+(tier==2?1:0)+(day>=5?1:0),mods:[...new Set(mods)]}}).map((o,i)=>(o.name=(o.tier==2?'⭐ ':'')+MAPS[o.map].name[LANG]+' · '+pick(STORENM[o.map]||nm),o))}
 function newRun(){store.run={day:1,debt:DEBT0,cash:100,strikes:0,up:{},offers:genOffers(1),earned:0};save()}
-function showHideout(){if(IS_DEMO&&store.run&&store.run.day>1)return demoEnd();if(!store.tut&&!store.tutAsk){store.tutAsk=1;save();menu(`<div class="card"><h2>👋 ${T_('First time?','¿Primera vez?')}</h2><p>${T_('Play a 2-minute tutorial heist first. It only shows once.','Juega antes un golpe-tutorial de 2 minutos. Solo sale una vez.')}</p><button class="b big yellow" onclick="startSolo(0)">🎓 ${T_('PLAY TUTORIAL','JUGAR TUTORIAL')}</button><button class="b gray" onclick="store.tut=1;tutDone();showHideout()">${T_('Skip','Saltar')}</button></div>`);return}
+function showHideout(){try{const r=store.run;if(r&&r.offers&&!IS_DEMO){const ms=r.offers.map(o=>o.map);if(new Set(ms).size<ms.length||!r.offers.some(o=>o.name&&o.name.startsWith('⭐'))){storyMaps.c=null;r.offers=genOffers(r.day);save()}}}catch(e){}if(IS_DEMO&&store.run&&store.run.day>1)return demoEnd();if(!store.tut&&!store.tutAsk){store.tutAsk=1;save();menu(`<div class="card"><h2>👋 ${T_('First time?','¿Primera vez?')}</h2><p>${T_('Play a 2-minute tutorial heist first. It only shows once.','Juega antes un golpe-tutorial de 2 minutos. Solo sale una vez.')}</p><button class="b big yellow" onclick="startSolo(0)">🎓 ${T_('PLAY TUTORIAL','JUGAR TUTORIAL')}</button><button class="b gray" onclick="store.tut=1;tutDone();showHideout()">${T_('Skip','Saltar')}</button></div>`);return}
   if(!store.run){menu(`<div class="card wide2"><h2>🍝 ${T_('ONE WEEK','UNA SEMANA')}</h2><p class="story">${DAYS[LANG][0]}</p><p>${T_('You have <b>7 days</b> to pay <b>$3,000</b>. Every day pick a job, steal, spend wisely. Get caught 3 times and it\'s over.','Tienes <b>7 días</b> para pagar <b>3.000 $</b>. Cada día eliges un golpe, robas y gastas con cabeza. Si te pillan 3 veces, se acabó.')}</p><button class="b big yellow" onclick="newRun();showHideout()">▶ ${T_('START THE WEEK','EMPEZAR LA SEMANA')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`);return}
   const r=store.run,paid=DEBT0-r.debt;
   menu(`<div class="hide"><div class="hhead"><div><b>🍝 ${T_('THE HIDEOUT','LA GUARIDA')}</b> · ${T_('Day','Día')} ${r.day}/${NDAYS}</div><div>💵 $${r.cash}</div><div>${'🚔'.repeat(r.strikes)}${'⬜'.repeat(3-r.strikes)}</div></div>
