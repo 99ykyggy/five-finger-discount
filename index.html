@@ -3786,7 +3786,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.2';
+;const BUILD_VER='5.3';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -4884,7 +4884,7 @@ function buildStore(){
   // hanging signs helper
   const hang=(tex,x,z,w,h,y=4.2,ry=0)=>{plane(w,h,tex,x,y,z,ry);plane(w,h,tex,x,y,z,ry+Math.PI);for(const dx of [-w/2+.25,w/2-.25]){const ch=new THREE.Mesh(CYL,mat('#666'));const L=WH+.5-y-h/2;ch.scale.set(.025,L,.025);ch.position.set(x+Math.cos(ry)*dx,y+h/2+L/2,z-Math.sin(ry)*dx);SP.add(ch)}};
   const PR=MAP.id=='prison';hang(signTex([PR?'MAIN GATE':'EXIT'],'#d64541','#fff',384,120,null,PR?'🚧':'🚪'),11,MH-2.2,2.6,.8,3.6);hang(signTex([PR?'VISITORS':'ENTRANCE'],'#2e86de','#fff',512,120,null,'👋'),40,MH-2.2,3.2,.75,3.6);
-  hang(signTex(PR?['COMMISSARY','pay with credits']:['CHECKOUTS','please pay here :)'],'#20263a','#ffd23f',640,170),19,24,4.4,1.15,4);
+  hang(signTex(PR?['SECURITY CHECKPOINT','one at a time']:['CHECKOUTS','please pay here :)'],'#20263a','#ffd23f',640,170),19,24,4.4,1.15,4);
   if(PR){hang(signTex(['CELL BLOCK A'],'#3a3f47','#ff7a1a',640,130,null,'🔒'),16,8.6,4,.8,4.4);hang(signTex(['MESS HALL'],'#a0522d','#fff',560,130,null,'🍲'),14,10.6,3.4,.8,4.6);hang(signTex(['WORKSHOP'],'#5b6470','#ffd23f',560,130,null,'🔧'),36,11.4,3.4,.8,4.4);hang(signTex(['LAUNDRY'],'#3b9fd6','#fff',480,120,null,'🧺'),11.5,20.2,2.8,.75,4);hang(signTex(['GUARD OFFICE','staff only'],'#1b1b1b','#e6c35c',560,170,'#e6c35c','👮'),44.4,16.5,3.2,1,4.2,Math.PI/2)}
   if(MAP.id=='market'){
   hang(signTex(['FRESH PRODUCE','picked this morning'],'#2f8f5b','#fff',640,170,null,'🍎'),46.5,16.5,4.2,1.1,4.2);
@@ -4987,11 +4987,7 @@ function buildStore(){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GRID[y][x]==7){const cx=x+.5,cz=y+.5;box(.98,.85,.98,'#f4f7f9',cx,.425,cz);box(.98,.06,.98,'#2e86de',cx,.86,cz,null,false);const gl=new THREE.Mesh(BOX,glass);gl.scale.set(.92,.04,.92);gl.position.set(cx,.9,cz);SP.add(gl);
     const r=mulberry(x*5+y);fillRun(x<17?3:6,cx-.4,cz-.2,cx+.4,cz-.2,.62,0,r);fillRun(x<17?3:6,cx-.4,cz+.2,cx+.4,cz+.2,.62,0,r)}
   // checkouts
-  TILLS.forEach((tx,i)=>{const cx=tx+.5;box(.85,1,2,'#3d4357',cx,.5,27);artTill(cx);
-    box(.32,.3,.26,'#222',cx,1.2,27.75);const sc=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x4fd1ff}));sc.scale.set(.28,.2,.02);sc.position.set(cx+.17,1.27,27.75);sc.rotation.y=Math.PI/2;SP.add(sc);
-    if(MAP.id=='prison'){box(.5,1.1,.25,'#5b6470',cx,.55,25.85);box(.46,.3,.02,'#ff7a1a',cx,.95,25.72,null,false)}else{box(.5,1,.25,'#c2459b',cx,.5,25.85);for(let k=0;k<9;k++)ins('box',cx-.18+(k%3)*.18,.3+Math.floor(k/3)*.26,25.7,.14,.18,.04,pick2(mulberry(k+tx),["#e74c3c","#f1c40f","#3fa7ff","#2ecc71","#ff77a8"]))}
-    const pole=new THREE.Mesh(CYL,mat('#9aa4ad'));pole.scale.set(.05,2.2,.05);pole.position.set(cx,2.1,26.1);SP.add(pole);
-    const n=signTex([String(i+1)],'#2e86de','#fff',96,96);const lamp=new THREE.Mesh(CYL,new THREE.MeshBasicMaterial({color:0x7dff9a}));lamp.scale.set(.18,.1,.18);lamp.position.set(cx,3.35,26.1);SP.add(lamp);plane(.4,.4,n,cx,3.05,26.1,0);plane(.4,.4,n,cx,3.05,26.1,Math.PI)});
+  TILLS.forEach((tx,i)=>artCheckout(tx+.5,i,{ins,plane,pick2}));
   // bakery + cafe
   for(let x=45;x<=53;x++){if(MAP.id!='market'){box(.98,1,.98,MAP.id=='zoo'?'#ff77a8':'#20263a',x+.5,.5,24.5);if(MAP.id=='zoo')for(let k=0;k<3;k++)ins('cyl',x+.2+k*.3,1.08,24.5,.22,.16,.22,['#ffb6c1','#fff2a8','#8b4513','#7dff9a'][(x+k)%4]);else ins('box',x+.5,1.03,24.5,.5,.03,.35,'#555');continue}box(.98,1,.98,'#8d5a3b',x+.5,.5,24.5);const gl=new THREE.Mesh(BOX,glass);gl.scale.set(.96,.5,.8);gl.position.set(x+.5,1.25,24.5);SP.add(gl);for(let k=0;k<3;k++)ins('cap',x+.2+k*.3,1.1,24.5,.12,.12,.12,k%2?'#d9a066':'#c68642',0,Math.PI/2)}
   if(MAP.id=='market')box(9,.8,.5,'#6d4c41',49.5,1.6,32.6);if(MAP.id=='market')for(let x=46;x<=53;x++)for(let k=0;k<3;k++)ins('cap',x,2.15+k*.0,32.5,.14,.16,.14,'#d9a066',0,Math.PI/2);
@@ -5472,6 +5468,44 @@ function artPrisonTier(){if(MAP.id!=='prison')return;const G=new THREE.Group();S
 // see-through cut-away when you walk under / into the cell block
 {const tk=artTick;artTick=function(){tk();if(!A5.tier||MAP.id!=='prison'||!A5.tier.parent)return;let op=1;try{const me=VIEW&&VIEW.me;if(me&&me.x>0){const x=me.x/T,z=me.y/T;if(x<33.5&&z<10.2)op=.18}}catch(e){}for(const m of A5.tierM){m.opacity+= (op-m.opacity)*.15;m.depthWrite=m.opacity>.9}}}
 
+// ---- every map gets its own kind of checkout (prison: security checkpoint) ----
+function artCheckout(cx,i,h){const id=MAP.id;const glass=()=>std({color:0xcfeaff,transparent:true,opacity:.3,roughness:.05,metalness:.1});
+ const numSign=(col,poleCol,lampCol)=>{const pole=new THREE.Mesh(CYL,mat(poleCol||'#9aa4ad'));pole.scale.set(.05,2.2,.05);pole.position.set(cx,2.1,26.1);SP.add(pole);
+   const n=signTex([String(i+1)],col||'#2e86de','#fff',96,96);const lamp=new THREE.Mesh(CYL,new THREE.MeshBasicMaterial({color:lampCol||0x7dff9a}));lamp.scale.set(.18,.1,.18);lamp.position.set(cx,3.35,26.1);SP.add(lamp);h.plane(.4,.4,n,cx,3.05,26.1,0);h.plane(.4,.4,n,cx,3.05,26.1,Math.PI)};
+ const pos=(x,z,c)=>{box(.3,.04,.22,'#20263a',x,1.06,z);const sc=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:c||0x4fd1ff}));sc.scale.set(.26,.17,.015);sc.position.set(x,1.2,z+.06);sc.rotation.x=-.35;SP.add(sc)};
+ if(id=='prison'){// guard booth + walk-through metal detector + x-ray tray table
+   box(.9,1.05,2,'#5b6470',cx,.525,27);box(.9,.06,2.02,'#3a3f47',cx,1.08,27);
+   box(.06,1.2,2,glass(),cx-.42,1.7,27,null,false);box(.06,1.2,2,glass(),cx+.42,1.7,27,null,false);box(.9,.08,2.05,'#3a3f47',cx,2.34,27);box(.98,.1,2.1,'#ff7a1a',cx,2.42,27);
+   pos(cx,27.4,0x7dff9a);box(.25,.35,.2,'#20263a',cx-.2,1.25,26.6);
+   for(const dz of [-.95,.95])box(.12,2.2,.16,'#d8dde6',cx+1.4,1.1,27+dz);box(.12,.25,2.06,'#d8dde6',cx+1.4,2.3,27);
+   const sens=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}));sens.scale.set(.14,.06,.3);sens.position.set(cx+1.4,2.44,27);SP.add(sens);
+   box(.55,.75,.9,'#9aa4ad',cx+2.5,.375,26.2);box(.5,.06,.85,'#3a3f47',cx+2.5,.78,26.2);
+   numSign('#3a3f47','#5b6470',0xff3b3b);return}
+ if(id=='jewelry'){// glass display counter with gold trim
+   box(.85,.8,2,'#3a2418',cx,.4,27);box(.87,.04,2.02,'#d4af37',cx,.82,27);box(.8,.32,1.9,glass(),cx,1.0,27,null,false);box(.87,.03,2.02,'#d4af37',cx,1.17,27);
+   const gold=std({color:0xffc83a,metalness:1,roughness:.2});for(let k=0;k<6;k++){const r=new THREE.Mesh(G_TOR||new THREE.TorusGeometry(1,.16,6,16),gold);r.scale.set(.05,.05,.05);r.rotation.x=Math.PI/2;r.position.set(cx-.15+(k%2)*.3,.9,26.3+Math.floor(k/2)*.6);SP.add(r)}
+   box(.6,.05,.4,'#5e1529',cx,1.2,27.7);pos(cx+.2,27.7,0xffd27a);numSign('#5e1529','#d4af37',0xffd27a);return}
+ if(id=='mall'){// boutique cash desk + shopping bags + accessories stand
+   box(.85,1,2,'#f4f1ee',cx,.5,27);box(.87,.05,2.02,'#222222',cx,1.025,27);pos(cx,27.5,0xe0457b);
+   const bagC=['#e0457b','#222222','#f2c94c'];for(let k=0;k<3;k++){box(.22,.28,.1,bagC[k],cx-.2+k*.2,1.2,26.4);box(.12,.02,.02,'#111',cx-.2+k*.2,1.36,26.4)}
+   box(.5,1.3,.25,'#222222',cx,.65,25.85);for(let k=0;k<6;k++)box(.16,.05,.05,k%2?'#e0457b':'#111',cx-.12+(k%2)*.24,.5+Math.floor(k/2)*.3,25.7);
+   numSign('#e0457b','#222',0xff8ac0);return}
+ if(id=='zoo'){// wooden gift-shop kiosk with thatched roof + plush toys
+   box(.85,1,2,'#8b5a2b',cx,.5,27);box(.9,.06,2.05,'#c49a6c',cx,1.03,27);pos(cx,27.5,0x7dff9a);
+   for(const dz of [-.9,.9])box(.08,1.7,.08,'#6b4423',cx,1.9,27+dz);const roof=box(1.3,.12,2.4,'#d9b36b',cx,2.8,27);roof.rotation.z=.18;
+   box(.5,1,.3,'#6b4423',cx,.5,25.85);const pl=['#c68642','#f4f4f4','#2f2f2f','#ffb347','#9b59b6','#f78fb3'];for(let k=0;k<6;k++){const b=new THREE.Mesh(G_SPH||SPH,mat(pl[k]));const s=G_SPH?.08:.16;b.scale.set(s,s,s);b.position.set(cx-.12+(k%2)*.24,.35+Math.floor(k/2)*.3,25.68);SP.add(b)}
+   numSign('#2f8f5b','#6b4423',0x7dff9a);return}
+ if(id=='airport'){// duty-free desk: boarding-pass scanner + perfume testers
+   box(.85,1,2,'#f4f6f8',cx,.5,27);box(.87,.05,2.02,'#2a5caa',cx,1.025,27);box(.86,.12,2.01,'#2a5caa',cx,.2,27,null,false);pos(cx,27.5,0x4fd1ff);
+   box(.16,.1,.2,'#20263a',cx+.15,1.1,26.6);const rl=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}));rl.scale.set(.1,.01,.12);rl.position.set(cx+.15,1.16,26.6);SP.add(rl);
+   box(.5,1,.3,'#ffffff',cx,.5,25.85);const pf=['#f78fb3','#ffd27a','#8fd3ff','#c39bd3'];for(let k=0;k<6;k++){const b=new THREE.Mesh(CYL,std({color:new THREE.Color(pf[k%4]),transparent:true,opacity:.75,roughness:.05}));b.scale.set(.07,.12,.07);b.position.set(cx-.14+(k%3)*.14,1.06+(k>2?0:0),25.75+(k>2?.12:0));SP.add(b)}
+   numSign('#2a5caa','#9aa4ad',0x4fd1ff);return}
+ // supermarket / electronics: classic till
+ box(.85,1,2,'#3d4357',cx,.5,27);artTill(cx);
+ box(.32,.3,.26,'#222',cx,1.2,27.75);const sc=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x4fd1ff}));sc.scale.set(.28,.2,.02);sc.position.set(cx+.17,1.27,27.75);sc.rotation.y=Math.PI/2;SP.add(sc);
+ box(.5,1,.25,id=='tech'?'#3b6fd6':'#c2459b',cx,.5,25.85);for(let k=0;k<9;k++)h.ins('box',cx-.18+(k%3)*.18,.3+Math.floor(k/3)*.26,25.7,.14,.18,.04,h.pick2(mulberry(k+cx*7|0),id=='tech'?["#20263a","#ffffff","#3fa7ff","#e03131"]:["#e74c3c","#f1c40f","#3fa7ff","#2ecc71","#ff77a8"]));
+ numSign()}
+
 // ================= FFD v5 PREMIUM OUTFITS =================
 // Each premium look now has its own textured clothes + 3D accessories (not just recoloured basics).
 COS.shirt.push(['#5a1a8a',-2],['#d4af38',-2],['#0d0d0f',-2],['#2b3cff',-2]);COS.pants.push(['#0d0d0f',-2],['#1d2a6b',-2]);
@@ -5824,7 +5858,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.2 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.3 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
