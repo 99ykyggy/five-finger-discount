@@ -3786,7 +3786,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.5';
+;const BUILD_VER='5.6';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -4584,7 +4584,7 @@ async function hostGame(name){
   NET={role:'host',code,lobby,conns:{},inputs:{},myId:'host',name};
   const onMsg=(from,m)=>{if(!m)return;
     if(m.t=='hello'){if((S=='play'&&!NET.inLobby)||S=='loading'||(S=='over'&&!NET.inLobby)){NET.sendTo(from,{t:'err',e:'Game already started'});return}if(lobby.players.length>=8){NET.sendTo(from,{t:'err',e:'Room full'});return}
-      if(!lobby.players.find(p=>p.id==from)){lobby.players.push({id:from,name:(m.name||'Player').slice(0,14),voice:!!m.voice,skin:m.skin});if(NET.inLobby&&SIM){const sp=lobbySpawn(SIM.people.filter(p=>p.hid).length);const pp=addPerson(SIM,{kind:'thief',hid:from,name:(m.name||'Player').slice(0,14),x:sp.x,y:sp.y});if(m.skin)pp.look=m.skin;say(SIM,null,`👋 ${pp.name} ${LANG=='es'?'ha entrado':'joined'}`,'#7dff9a')}}pushLobby();if(NET.inLobby){NET.sendTo(from,{t:'l3d'});setTimeout(()=>voiceStartMesh(lobby.players.map(p=>p.id)),1500)}}
+      if(!lobby.players.find(p=>p.id==from)){lobby.players.push({id:from,name:cleanName(m.name),voice:!!m.voice,skin:cleanSkin(m.skin)});if(NET.inLobby&&SIM){const sp=lobbySpawn(SIM.people.filter(p=>p.hid).length);const pp=addPerson(SIM,{kind:'thief',hid:from,name:cleanName(m.name),x:sp.x,y:sp.y});if(cleanSkin(m.skin))pp.look=cleanSkin(m.skin);say(SIM,null,`👋 ${pp.name} ${LANG=='es'?'ha entrado':'joined'}`,'#7dff9a')}}pushLobby();if(NET.inLobby){NET.sendTo(from,{t:'l3d'});setTimeout(()=>voiceStartMesh(lobby.players.map(p=>p.id)),1500)}}
     else if(m.t=='in'){const k=NET.inputs[from]=Object.assign(NET.inputs[from]||{},m.k);if(m.k.act)k._act=1;if(m.k.drop)k._drop=1;if(m.k.ann)k._ann=1;if(m.k.lock)k._lock=1;if(m.k.smoke)k._smoke=1;if(m.k.untag)k._untag=1;if(m.k.thr)k._thr=1;if(m.k.qk)k._qk=m.k.qk;if(m.k.scan)k._scan=1;if(m.k.emote)k._emote=m.k.emote}
     else if(m.t=='chat'){chatMsg(from,m.x)}
     else if(m.t=='bye'){const gone=lobby.players.find(p=>p.id==from);lobby.players=lobby.players.filter(p=>p.id!=from);if(NET.inLobby&&SIM){SIM.people=SIM.people.filter(p=>p.hid!=from);if(gone)say(SIM,null,`🚪 ${gone.name} ${LANG=='es'?'se ha ido':'left'}`,'#ccc')}pushLobby()}};
@@ -4600,7 +4600,7 @@ async function hostGame(name){
 async function joinGame(name,code){
   code=code.toUpperCase().trim();NET={role:'client',code,myId:null,name,snapA:null,snapB:null};
   const onMsg=m=>{if(!m)return;
-    if(m.t=='lobby'){NET.lobby=m.l;showLobby()}
+    if(m.t=='lobby'){NET.lobby=cleanLobby(m.l);showLobby()}
     else if(m.t=='start'){startClient(m)}
     else if(m.t=='l3d'){lobbyClient()}
     else if(m.t=='kick'){leaveNet();menuError(LANG=='es'?'El anfitrión te ha sacado de la sala.':'The host removed you from the room.')}
@@ -5660,6 +5660,15 @@ mySkin=function(){const k=store.skin||{};return skinStrOf(skinIsDefault(k)?Objec
   try{const r=await checkPost({action:'activate',code:c,device:devId()});if(r.ok){store.full=1;store.fullCode=c;save();IS_DEMO=false;menu(unlockedMsg(c))}
    else menuOwn(r.err=='too many devices'?T_('This gift link was already used on 3 devices.','Este enlace de regalo ya se ha usado en 3 dispositivos.'):T_('That gift link is not valid.','Ese enlace de regalo no es válido.'))}catch(e){menuOwn(T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.'))}})}catch(e){}})();
 
+// ================= security: never trust names / skins coming from other players =================
+function cleanName(n){n=String(n==null?'':n).replace(/[<>&"'`\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,14);return n||'Player'}
+function cleanSkin(k){k=String(k||'');return /^S\|#[0-9a-f]{6}\|#[0-9a-f]{6}\|#[0-9a-f]{6}\|#[0-9a-f]{6}\|\d{1,2}\|\d{1,2}\|[01](\|\d{1,2})?$/i.test(k)?k:null}
+function cleanLobby(l){try{if(!l||typeof l!='object')return{code:'',players:[]};l.players=(Array.isArray(l.players)?l.players:[]).slice(0,12).map(p=>({id:String(p.id||'').replace(/[^\w-]/g,'').slice(0,24),name:cleanName(p.name),ready:!!p.ready,voice:!!p.voice,skin:cleanSkin(p.skin)}));l.code=String(l.code||'').replace(/[^A-Z0-9]/gi,'').slice(0,8);return l}catch(e){return{code:'',players:[]}}}
+// check that an unlocked copy really owns a valid licence (stops "edit the save file to unlock")
+(function(){try{if(FULL_BUILD||!store.full)return;const relock=(why)=>{store.full=0;delete store.fullCode;save();IS_DEMO=true;showWhenMenu(()=>menuOwn(why))};
+ if(!/^FFD-\d+-[0-9A-F]{8}$/.test(store.fullCode||''))return relock(T_('Your unlock could not be verified. Log in with itch.io or use your code again.','No se ha podido verificar tu desbloqueo. Entra con itch.io o vuelve a meter tu código.'));
+ setTimeout(async()=>{try{const r=await checkPost({action:'activate',code:store.fullCode,device:devId()});if(r&&r.ok===false&&(r.err=='bad code'||r.err=='too many devices'))relock(T_('This licence is not valid on this device.','Esta licencia no es válida en este dispositivo.'))}catch(e){}},5000)}catch(e){}})();
+
 {const _ap5=artPass;artPass=function(){_ap5();artContactAO()}}
 if(store.gfx5==null){store.gfx5=1;if(store.gfx!==2)store.gfx=1;save()}if(store.gfx==null){store.gfx=1;save()}try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
 
@@ -5866,7 +5875,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.5 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.6 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
