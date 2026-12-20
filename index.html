@@ -249,6 +249,13 @@ html.touch #tch .tb.tsm{width:44px!important;height:44px!important;border-radius
 html.touch #tch .tb.tsm i{font-size:17px!important}
 html.touch #tch .qte .tb{width:72px!important;height:72px!important}
 
+#campip{position:absolute;z-index:5;pointer-events:none;border:2px solid #ff3b3b;border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.5);overflow:hidden;font:700 11px system-ui}
+#campip b{position:absolute;left:6px;top:5px;color:#fff;text-shadow:0 1px 2px #000;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+#campip b i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b3b;margin-right:4px;animation:recb 1s steps(2) infinite}
+#campip em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#111;color:#ff6b6b;font-style:normal;font-size:14px}
+#campip small{position:absolute;right:6px;bottom:4px;color:#fff;opacity:.85;text-shadow:0 1px 2px #000;font-size:9px}
+@keyframes recb{50%{opacity:0}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2160"><link rel="icon" href="icon-v3-192.png"></head><body>
 <div id="wrap"><div id="stage"><canvas id="gl"></canvas><canvas id="c" width="1440" height="900"></canvas><div id="over" class="hidden"></div></div></div>
@@ -3779,7 +3786,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='5.1';
+;const BUILD_VER='5.2';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -4191,7 +4198,7 @@ MAPS.prison={id:'prison',e:'🔒',name:{en:'Iron Bay Prison',es:'Prisión Iron B
   for(let x=8;x<=15;x++)G[21][x]=7;
   for(let x=45;x<=54;x++){G[12][x]=1;G[21][x]=1}for(let y=12;y<=21;y++)G[y][45]=1;G[16][45]=0;G[17][45]=0;
   for(const [x,y] of [[48,13],[51,13],[53,15],[53,18]])G[y][x]=6;
-  for(const [x,y] of [[44,26],[47,26],[50,26],[44,29],[47,29],[50,29]])G[y][x]=8;for(let x=45;x<=53;x++)G[24][x]=3},
+  for(const [x,y] of [[44,26],[47,26],[50,26],[44,29],[47,29],[50,29]])G[y][x]=8;for(let x=45;x<=53;x++)G[24][x]=3;for(let y=9;y<=14;y++)G[y][1]=16;for(const x of [2,8,14,20,26,31])G[8][x]=16},
  typeFor(v,x,y,sx,sy,r,segT){if(v==2)return [0,1,2][(sy+sx)%3];if(v==4)return sy<10?(sx>44?(x<50?6:7):3):(r()<.5?2:3);if(v==13)return sx<36?4:5;if(v==6)return sy<15?7:6;if(v==7)return 4;return null}};
 MAPS.jewelry={id:'jewelry',e:'💎',podium:'#5a1a2e',lockAll:true,npcMul:.65,extraCams:2,name:{en:'Royal Jewels',es:'Joyería Royal'},desc:{en:'High-end jewellery: almost everything sits in locked glass cases. Few shoppers, lots of cameras — pick the locks when nobody is looking.',es:'Joyería de lujo: casi todo está en vitrinas cerradas. Pocos clientes y muchas cámaras: fuerza las cerraduras cuando nadie mire.'},
  gond:[],wallUnit:null,aisles:[],brands:['ROYAL','GEMS','AURUM','LUXE','ROSE','ONYX','PEARL','REGAL'],
@@ -4329,18 +4336,18 @@ function simStep(s,dt,inputs){
   if(s.event){s.event.t-=dt;if(s.event.t<=0)s.event=null}
   if(!s.cfg.mp||s.cfg.autoSales){s.eventCD-=dt;if(s.eventCD<=0&&!s.event&&!s.closing){startSale(s,null);s.eventCD=rnd(45,70)}}
   if(!s.cfg.mp&&s.cfg.level>=3&&s.t>100&&!s.didBlack&&R()<dt/80){s.didBlack=1;blackout(s,null)}
-  for(const c of s.cams)c.a=c.a0+Math.sin(s.t*.45+c.x)*.65;
+  if(s.chaos>0)s.chaos-=dt;for(const c of s.cams)c.a=c.a0+Math.sin(s.t*.45+c.x)*.65;
   const thieves=s.people.filter(p=>p.kind=='thief');
   for(const p of s.people.slice()){
     p.poseT=Math.max(0,p.poseT-dt);if(!p.poseT&&![2,4,11].includes(p.pose))p.pose=0;p.cool=Math.max(0,p.cool-dt);p.annCD=Math.max(0,p.annCD-dt);
     if(p.frozen>0){p.frozen-=dt;p.moving=false;continue}
     if(p.kind=='npc')npcStep(s,p,dt,thieves);
     else if(p.kind=='thief')thiefStep(s,p,dt,inputs[p.hid]||{});
-    else if(p.ai)aiDetStep(s,p,dt,thieves);
+    else if(p.ai){if(s.chaos>0){p.moving=false;p.pose=7;p.ang=(p.ang||0)+dt*1.5}else aiDetStep(s,p,dt,thieves)}
     else humanDetStep(s,p,dt,inputs[p.hid]||{});
     if(s.bust)return;
   }
-  if(s.blackout<=0)for(const c of s.cams)for(const th of thieves){if(th.outT>0||th.caught>0)continue;
+  if(s.blackout<=0&&!(s.chaos>0))for(const c of s.cams)for(const th of thieves){if(th.outT>0||th.caught>0)continue;
     if(suspAct(th)&&!inBlind(th)&&dist(c.x,c.y,th.x,th.y)<300&&Math.abs(angDiff(Math.atan2(th.y-c.y,th.x-c.x),c.a))<.8&&los(c.x,c.y,th.x,th.y)){
       if(!th.camT||s.t-th.camT>4){th.camT=s.t;s.pings.push({x:th.x,y:th.y,life:6});say(s,'det',"📹 CCTV: someone is stealing!","#ff6b6b");say(s,th.hid,"📹 A camera saw you!","#ff6b6b");raiseAlert(s,'caught on camera');
         let near=null,nd=1e9;for(const d of s.people)if(d.ai&&d.kind=='det'){d.heat[th.id]=Math.min(100,(d.heat[th.id]||0)+65);d.lastSeen={x:th.x,y:th.y};const dd=dist(d.x,d.y,th.x,th.y);if(dd<nd&&!d.post){nd=dd;near=d}}
@@ -4454,13 +4461,13 @@ function search(s,d,t,spot){s.stats.searches++;
   d.frozen=1.2;t.frozen=1.2;d.cool=3.5;SFXq.push('scan');d.pose=10;d.poseT=1.2;d.ang=Math.atan2(t.y-d.y,t.x-d.x);
   if(t.kind=='thief'){if(t.pocket.length||t.basket.some(isTag)||t.pick){d.aw_catch=(d.aw_catch||0)+1;t.aw_caught=(t.aw_caught||0)+1;caught(s,t,t.pocket.length?"Pockets full of stolen goods.":"Caught red-handed.");if(!s.over&&!s.bust)say(s,d.hid,"Got one! 🚔","#7dff9a");d.score+=150}
     else{say(s,d.hid,"Clean... for now. (it WAS a thief though 👀)","#ffd23f");say(s,t.hid,"🔍 Bag check... you were clean. Phew!","#ffd23f")}}
-  else if(t.kind=='npc'){if(spot){t.pose=9;t.poseT=1.2;return}s.stats.wrong++;d.aw_wrong=(d.aw_wrong||0)+1;d.score-=50;if(s.cfg.mp){s.rep--;say(s,d.hid,`😡 Innocent! Store trust ${s.rep}/3`,"#ff9f1c")}panic(s,t.x,t.y);d.cool=8;d.frozen=2.5}}
+  else if(t.kind=='npc'){if(spot){t.pose=9;t.poseT=1.2;return}s.stats.wrong++;d.aw_wrong=(d.aw_wrong||0)+1;d.score-=50;if(s.cfg.mp){s.rep--;say(s,d.hid,`😡 Innocent! Store trust ${s.rep}/3`,"#ff9f1c")}panic(s,t.x,t.y);d.cool=8;d.frozen=2.5;s.chaos=12;say(s,'thief',(typeof LANG!='undefined'&&LANG=='es')?'🔥 ¡CAOS! Han registrado a un inocente: 12 s en los que cámaras y guardias no te ven. ¡ROBA YA!':'🔥 CHAOS! An innocent was searched: 12 s where cameras and guards cannot see you. STEAL NOW!','#ffd23f');SFXq.push('alarm')}}
 function humanDetStep(s,p,dt,inp){
   let [mx,my]=moveVec(inp);
-  if(mx||my){const l=Math.hypot(mx,my),sp=inp.run?122:64;moveSolid(p,mx/l*sp*dt,my/l*sp*dt);p.moving=true;p.anim+=dt*sp/40;setDir(p,mx,my)}else p.moving=false;
+  if(mx||my){const l=Math.hypot(mx,my),sp=inp.run?140:70;moveSolid(p,mx/l*sp*dt,my/l*sp*dt);p.moving=true;p.anim+=dt*sp/40;setDir(p,mx,my)}else p.moving=false;
   if(inp.cam!=null)p.cam=inp.cam;p.scanCD=Math.max(0,p.scanCD-dt);if(p.scanT)p.scanT=Math.max(0,p.scanT-dt);
   if(inp.scan){if(p.scanCD>0)say(s,p.hid,`Scanner recharging ${Math.ceil(p.scanCD)}s`,"#ccc");else{p.scanCD=25;p.scanT=2;SFXq.push(['scanner',p.hid]);p.scanned=s.people.filter(q=>q.kind=='thief'&&q.x>0&&q.pocket.length&&dist(q.x,q.y,p.x,p.y)<140).map(q=>q.id);say(s,p.hid,p.scanned.length?`📡 BEEP! ${p.scanned.length} person carrying stolen goods nearby!`:'📡 Scanner: nothing nearby.',p.scanned.length?'#ff6b6b':'#ccc')}}
-  if(inp.act&&p.cool<=0){let best=null,bd=1e9;for(const q of s.people){if(q==p||q.kind=='det'||q.x<0)continue;const d=dist(p.x,p.y,q.x,q.y);if(d>40)continue;const sc=d+Math.abs(angDiff(Math.atan2(q.y-p.y,q.x-p.x),p.ang||0))*24;if(sc<bd){bd=sc;best=q}}if(best)search(s,p,best);else say(s,p.hid,"Nobody close enough to search.","#ccc")}
+  if(inp.act&&p.cool<=0){let best=null,bd=1e9;for(const q of s.people){if(q==p||q.kind=='det'||q.x<0||q.caught>0)continue;const d=dist(p.x,p.y,q.x,q.y);if(d>62)continue;const sc=d+Math.abs(angDiff(Math.atan2(q.y-p.y,q.x-p.x),p.ang||0))*24;if(sc<bd){bd=sc;best=q}}if(best)search(s,p,best);else say(s,p.hid,"Nobody close enough to search.","#ccc")}
   if(inp.ann){if(p.annCD<=0&&!s.event){startSale(s,p);p.annCD=35}else say(s,p.hid,`Announcement ready in ${Math.ceil(p.annCD)}s`,"#ccc")}
   if(inp.lock){if(p.lockUsed)say(s,p.hid,"Lockdown already used this round.","#ccc");else{p.lockUsed=true;s.lock=15;SFXq.push('lock');say(s,null,"🔒 LOCKDOWN! Security sealed the exit for 15 seconds!","#ff6b6b")}}
 }
@@ -4982,7 +4989,7 @@ function buildStore(){
   // checkouts
   TILLS.forEach((tx,i)=>{const cx=tx+.5;box(.85,1,2,'#3d4357',cx,.5,27);artTill(cx);
     box(.32,.3,.26,'#222',cx,1.2,27.75);const sc=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x4fd1ff}));sc.scale.set(.28,.2,.02);sc.position.set(cx+.17,1.27,27.75);sc.rotation.y=Math.PI/2;SP.add(sc);
-    box(.5,1,.25,'#c2459b',cx,.5,25.85);for(let k=0;k<9;k++)ins('box',cx-.18+(k%3)*.18,.3+Math.floor(k/3)*.26,25.7,.14,.18,.04,pick2(mulberry(k+tx),["#e74c3c","#f1c40f","#3fa7ff","#2ecc71","#ff77a8"]));
+    if(MAP.id=='prison'){box(.5,1.1,.25,'#5b6470',cx,.55,25.85);box(.46,.3,.02,'#ff7a1a',cx,.95,25.72,null,false)}else{box(.5,1,.25,'#c2459b',cx,.5,25.85);for(let k=0;k<9;k++)ins('box',cx-.18+(k%3)*.18,.3+Math.floor(k/3)*.26,25.7,.14,.18,.04,pick2(mulberry(k+tx),["#e74c3c","#f1c40f","#3fa7ff","#2ecc71","#ff77a8"]))}
     const pole=new THREE.Mesh(CYL,mat('#9aa4ad'));pole.scale.set(.05,2.2,.05);pole.position.set(cx,2.1,26.1);SP.add(pole);
     const n=signTex([String(i+1)],'#2e86de','#fff',96,96);const lamp=new THREE.Mesh(CYL,new THREE.MeshBasicMaterial({color:0x7dff9a}));lamp.scale.set(.18,.1,.18);lamp.position.set(cx,3.35,26.1);SP.add(lamp);plane(.4,.4,n,cx,3.05,26.1,0);plane(.4,.4,n,cx,3.05,26.1,Math.PI)});
   // bakery + cafe
@@ -5379,9 +5386,9 @@ function artBeltMat(){if(A5.belt)return A5.belt;const t=ctex(64,256,(x,w,h)=>{x.
 function artTill(cx){// rebuilt checkout top: steel rim, raised belt (no z-fighting), rails, divider, card reader, bag well
  const steel=std({color:0xc9ced6,roughness:.28,metalness:.75});
  box(.87,.05,2.02,steel,cx,1.025,27,null,false);            // top surface 1.05
- box(.56,.03,1.48,artBeltMat(),cx-.02,1.065,26.84,null,false); // belt surface 1.08
+ if(MAP.id!=='prison'){box(.56,.03,1.48,artBeltMat(),cx-.02,1.065,26.84,null,false);
  for(const dx of [-.31,.27])box(.04,.05,1.5,'#ffd23f',cx+dx,1.075,26.84,null,false);
- box(.5,.06,.08,'#e03131',cx-.02,1.12,26.35,null,false);     // "next customer" divider
+ box(.5,.06,.08,'#e03131',cx-.02,1.12,26.35,null,false)}
  box(.12,.16,.08,'#30343c',cx+.3,1.13,27.55,null,false);     // card reader
  const sc=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x7dff9a}));sc.scale.set(.09,.06,.005);sc.position.set(cx+.3,1.17,27.5);SP.add(sc);
  box(.85,.04,.5,'#9aa4ad',cx,1.06,27.78,null,false)}         // bagging shelf
@@ -5411,6 +5418,59 @@ const _artLight0=artLight;artLight=function(){_artLight0();const P=ARTP[MAP.id]|
 const _artApplyGfx0=artApplyGfx;artApplyGfx=function(){_artApplyGfx0();const q=store.gfx||0;scene.environmentIntensity=[.38,.44,.5][q];sun.shadow.radius=3;sun.shadow.bias=-.0003};
 
 // (post-processing stays off: blending glows in linear space washed the picture out)
+
+// ---- security camera feed (picture-in-picture) for the guard ----
+const PIPCAM=new THREE.PerspectiveCamera(72,1.6,.1,90);let PIPEL=null;
+addEventListener('keydown',e=>{if(/^Digit[1-6]$/.test(e.code)&&typeof VIEW!='undefined'&&VIEW&&VIEW.me&&VIEW.me.role=='det')window.CAMPIP_ON=1;if(e.code=='Digit0'||e.code=='Backquote')window.CAMPIP_ON=0});
+function camPip(){const v=typeof VIEW!='undefined'?VIEW:null;const on=window.CAMPIP_ON&&v&&v.me&&(v.me.role=='det'||window.PIPTEST)&&v.cams&&v.cams.length&&S=='play';
+ if(!PIPEL){PIPEL=document.createElement('div');PIPEL.id='campip';stage.appendChild(PIPEL)}
+ if(!on){PIPEL.style.display='none';return}
+ const n=v.cams.length,i=(v.me.cam||0)%n,c=v.cams[i],x=c[0]/T,z=c[1]/T,a=c[2];
+ PIPCAM.position.set(x,Math.min(4.6,WH-.6),z);PIPCAM.lookAt(x+Math.cos(a)*7,.4,z+Math.sin(a)*7);
+ const sz=renderer.getSize(new THREE.Vector2());const w=Math.round(Math.min(sz.x*.34,420)),h=Math.round(w*.62),px=10,py=Math.round(sz.y*.42-h/2);
+ PIPCAM.aspect=w/h;PIPCAM.updateProjectionMatrix();
+ renderer.setScissorTest(true);renderer.setViewport(px,py,w,h);renderer.setScissor(px,py,w,h);renderer.clear();renderer.render(scene,PIPCAM);
+ renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y);
+ PIPEL.style.cssText=`display:block;left:${px}px;bottom:${py}px;width:${w}px;height:${h}px`;
+ const dark=v.fx&&v.fx.dark>0;PIPEL.innerHTML=`<b><i></i> REC · ${es()?'CÁMARA':'CAM'} ${i+1}/${n}</b>${dark?`<em>${es()?'SIN SEÑAL (apagón)':'NO SIGNAL (blackout)'}</em>`:''}<small>${es()?'📹 pulsa CÁMARA para la siguiente':'📹 tap CAMERA for the next one'}</small>`}
+{const rm0=renderMain;renderMain=function(){rm0();try{camPip()}catch(e){}}}
+
+// ---- prison: commissary windows instead of supermarket tills ----
+{const t0=artTill;artTill=function(cx){t0(cx);if(MAP.id!=='prison')return;
+ const glass=std({color:0xbfe6ff,transparent:true,opacity:.28,roughness:.05,metalness:.1});
+ box(.06,1.3,2.0,glass,cx-.4,1.75,27,null,false);box(.08,.08,2.02,'#5b6470',cx-.4,2.42,27);box(.08,.08,2.02,'#5b6470',cx-.4,1.08,27);
+ for(let k=0;k<5;k++)box(.05,1.3,.05,'#5b6470',cx-.38,1.75,26.1+k*.45);
+ box(.25,.04,.5,'#3a3f47',cx-.42,1.06,27);// pass-through tray
+ box(.12,.12,.12,'#20263a',cx-.2,1.18,27.5)}}// intercom
+
+// ---- prison: two-tier cell block (upper cells + catwalk + stairs) ----
+function artPrisonTier(){if(MAP.id!=='prison')return;const G=new THREE.Group();SP.add(G);A5.tier=G;A5.tierM=[];
+ const tm=(o)=>{const m=std(Object.assign({transparent:true,opacity:1},o));A5.tierM.push(m);return m};
+ const conc=tm({map:artInnerMat().map,roughness:.85}),slab=tm({color:0x9a978f,roughness:.9}),steel=tm({color:0x5b6470,roughness:.45,metalness:.6}),orange=tm({color:0xff7a1a,roughness:.6});
+ const grate=ctex(128,128,(x)=>{x.fillStyle='#4a525c';x.fillRect(0,0,128,128);x.clearRect(0,0,0,0);x.fillStyle='#2a2f35';for(let i=0;i<128;i+=16)for(let j=0;j<128;j+=16)x.fillRect(i+4,j+4,9,9)});grate.wrapS=grate.wrapT=THREE.RepeatWrapping;grate.repeat.set(30,1);
+ const gm=tm({map:grate,roughness:.5,metalness:.5});
+ const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(BOX,m);o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;G.add(o);return o};
+ B(30,.22,6,slab,17,3.31,5);                        // floor of the upper tier over the lower cells
+ B(31.4,.12,1.1,gm,16.7,3.36,8.55);                 // catwalk
+ B(31.4,.06,.06,orange,16.7,4.36,9.08);B(31.4,.05,.05,steel,16.7,3.86,9.08);// railing
+ const posts=[];for(let x=1.1;x<=32.3;x+=1)posts.push([x,3.86,9.08,0,.05,1,0,.05]);artInst(BOX,steel,posts,G,true);
+ const pil=[];for(const x of [2.5,8.5,14.5,20.5,26.5,31.5])pil.push([x,1.65,8.55,0,.22,3.3,0,.22]);artInst(BOX,steel,pil,G,true);
+ for(let i=0;i<5;i++){const cx=2+i*6;
+  B(1,2.8,6,conc,cx+.5,4.82,5);B(1,2.8,6,conc,cx+5.5,4.82,5);B(4,2.8,.4,conc,cx+3,4.82,2.2);
+  const bars=[];for(let k=0;k<20;k++){const bx=cx+1.1+k*.2;if(bx>cx+2.2&&bx<cx+3.6)continue;bars.push([bx,4.82,7.55,0,.05,2.8,0,.05])}artInst(CYL,steel,bars,G,true);
+  // open door swung out on the catwalk
+  const dg=new THREE.Group();dg.position.set(cx+2.2,4.82,7.55);dg.rotation.y=-1.1;G.add(dg);for(let k=0;k<7;k++){const o=new THREE.Mesh(CYL,steel);o.scale.set(.05,2.8,.05);o.position.set(.1+k*.2,0,0);dg.add(o)}
+  B(1.8,.35,.8,tm({color:0xd8d2c4,roughness:.9}),cx+2,3.75,3.2);B(1.8,.35,.8,tm({color:0xd8d2c4,roughness:.9}),cx+2,4.75,3.2);// bunk bed
+  B(.5,.5,.5,tm({color:0xf4f6f8,roughness:.2}),cx+4.3,3.67,2.9);// toilet
+  B(.08,.4,.4,orange,cx+.98,5.6,7.4);}
+ B(30,.25,6.4,slab,17,6.35,5);                      // roof of the upper tier
+ // staircase down the west wall (x=1, z 9 -> 14.5)
+ const st=[];for(let i=0;i<16;i++){const h=(16-i)*.21;st.push([1.5,h/2,9.25+i*.34,0,.95,h,0,.34])}artInst(BOX,slab,st,G,true);
+ B(.06,.06,6,orange,2.0,2.4,11.8).rotation.x=-.52;B(1,.12,1.2,gm,1.5,3.36,8.55);
+ artGlow(G,8,6.0,8.4,2.2,0xe8fff4,.35);artGlow(G,20,6.0,8.4,2.2,0xe8fff4,.35)}
+{const ap=artPass;artPass=function(){ap();try{artPrisonTier()}catch(e){console.warn('tier',e)}}}
+// see-through cut-away when you walk under / into the cell block
+{const tk=artTick;artTick=function(){tk();if(!A5.tier||MAP.id!=='prison'||!A5.tier.parent)return;let op=1;try{const me=VIEW&&VIEW.me;if(me&&me.x>0){const x=me.x/T,z=me.y/T;if(x<33.5&&z<10.2)op=.18}}catch(e){}for(const m of A5.tierM){m.opacity+= (op-m.opacity)*.15;m.depthWrite=m.opacity>.9}}}
 
 // ================= FFD v5 PREMIUM OUTFITS =================
 // Each premium look now has its own textured clothes + 3D accessories (not just recoloured basics).
@@ -5551,6 +5611,12 @@ premiumBody=function(){const all=!!store.premium;return `<div class="passhd"><di
  <button class="b green" onclick="menuOwn()">🔓 ${T_('I already bought it','Ya lo he comprado')}</button>
  <div class="row"><input id="skcode" maxlength="24" placeholder="SKN-0000-XXXXXXXX" style="text-transform:uppercase;width:220px"><button class="b blue" onclick="trySkinCode($('skcode').value)">🎁 ${T_('Use code','Usar código')}</button></div>`}
  <small>${T_('Tap an outfit to preview it. NPCs also wear these outfits sometimes, so you still blend in.','Toca un traje para probártelo. Los NPCs también llevan a veces estos trajes, así que sigues pasando desapercibido.')}</small>`};
+
+// ================= players who never customised blend in: random outfit each session =================
+const RSKIN=(()=>{const pick=(c,max)=>{const ok=COS[c].map((q,i)=>[q,i]).filter(([q,i])=>q[1]>=0&&q[1]<=(max||800));return ok[Math.floor(Math.random()*ok.length)][1]};
+ return{shirt:pick('shirt'),pants:pick('pants'),hair:pick('hair'),hat:Math.random()<.3?pick('hat',300):0,glasses:Math.random()<.25?pick('glasses',200):0,long:Math.random()<.35}})();
+function skinIsDefault(k){return !k||!(k.shirt||k.pants||k.hair||k.hat||k.glasses||k.look)}
+mySkin=function(){const k=store.skin||{};return skinStrOf(skinIsDefault(k)?Object.assign({},k,RSKIN):k)};
 
 {const _ap5=artPass;artPass=function(){_ap5();artContactAO()}}
 if(store.gfx5==null){store.gfx5=1;if(store.gfx!==2)store.gfx=1;save()}if(store.gfx==null){store.gfx=1;save()}try{setupComposer()}catch(e){console.warn(e);COMP=null}resize();addEventListener('resize',resize);
@@ -5758,7 +5824,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v5.1 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v5.2 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
@@ -5953,7 +6019,7 @@ function sets(){const v=typeof VIEW!='undefined'?VIEW:null,me=v&&v.me,lob=typeof
   const top=[on?B('chat','💬',es()?'CHAT':'CHAT',[1,0],{sm:1,fn:()=>{try{chatOpen()}catch(e){}}}):B('pause','⏸',es()?'PAUSA':'PAUSE',[1,0],{sm:1,key:'Escape'}),B('view','👁',es()?'VISTA':'VIEW',[2,0],{sm:1,key:'KeyV'})];
   if(lob)return{k:'lob',list:[...top,B('run','🏃',es()?'CORRER':'RUN',[250,16,1],{tog:1}),B('emo','😀',es()?'SALUDO':'EMOTE',[324,16,1],{fn:()=>{emI=emI%3+1;kd('Digit'+emI);setTimeout(()=>ku('Digit'+emI),80)}})]};
   if(me&&me.qte)return{k:'qte',list:[...top],qte:1};
-  if(me&&me.role=='det')return{k:'det',list:[...top,B('E','🔍',es()?'REGISTRAR':'SEARCH',[16,16,1],{big:1,key:'KeyE'}),B('C','📡',es()?'ESCÁNER':'SCAN',[112,20,1],{key:'KeyC'}),B('F','🏷',es()?'OFERTA':'SALE',[16,112,1],{key:'KeyF'}),B('L','🔒',es()?'CERRAR':'LOCK',[90,112,1],{key:'KeyL'}),B('cam','📹',es()?'CÁMARA':'CAMERA',[186,20,1],{fn:()=>{camI=camI%6+1;kd('Digit'+camI);setTimeout(()=>ku('Digit'+camI),80)}}),B('run','🏃',es()?'CORRER':'RUN',[164,112,1],{tog:1})]};
+  if(me&&me.role=='det')return{k:'det',list:[...top,B('E','🔍',es()?'REGISTRAR':'SEARCH',[16,16,1],{big:1,key:'KeyE'}),B('C','📡',es()?'ESCÁNER':'SCAN',[112,20,1],{key:'KeyC'}),B('F','🏷',es()?'OFERTA':'SALE',[16,112,1],{key:'KeyF'}),B('L','🔒',es()?'CERRAR':'LOCK',[90,112,1],{key:'KeyL'}),B('cam','📹',es()?'CÁMARA':'CAMERA',[186,20,1],{fn:()=>{const n=(typeof VIEW!='undefined'&&VIEW&&VIEW.cams&&VIEW.cams.length)||6;if(!window.CAMPIP_ON){window.CAMPIP_ON=1;camI=1}else if(camI>=n){window.CAMPIP_ON=0;return}else camI++;kd('Digit'+camI);setTimeout(()=>ku('Digit'+camI),80)}}),B('run','🏃',es()?'CORRER':'RUN',[164,112,1],{tog:1})]};
   const emo=B('emo','😀',es()?'GESTO':'EMOTE',[3,0],{sm:1,fn:()=>{emI=emI%3+1;kd('Digit'+emI);setTimeout(()=>ku('Digit'+emI),80)}});const mole=me&&me.mole?[B('F','📞',es()?'CHIVATAZO':'TIP-OFF',[164,186,1],{key:'KeyF'})]:[];
   return{k:'thief'+(me&&me.mole?'m':''),list:[...top,emo,...mole,B('E','🛒',es()?'COGER':'TAKE',[16,16,1],{big:1,key:'KeyE'}),B('Q','👖',es()?'BOLSILLO':'POCKET',[112,16,1],{big:1,key:'KeyQ',hold:1}),B('R','✂️',es()?'ALARMA':'TAG',[16,112,1],{key:'KeyR'}),B('X','↩️',es()?'DEVOLVER':'PUT BACK',[90,112,1],{key:'KeyX'}),B('Z','🥫',es()?'LANZAR':'THROW',[164,112,1],{key:'KeyZ'}),B('G','💨',es()?'HUMO':'SMOKE',[16,186,1],{key:'KeyG'}),B('run','🏃',es()?'CORRER':'RUN',[90,186,1],{tog:1})]}}
 let curK='';function place(el,b){const p=b.pos;if(p[1]===0&&p.length==2){el.style.right=((curK=='lob'?250:Math.round((MW*3.2+24)*innerWidth/W))+(p[0]-1)*54)+'px';el.style.top='10px';return}el.style.right=Math.round(p[0]*.8)+'px';el.style.bottom=Math.round(p[1]*.8)+'px'}
