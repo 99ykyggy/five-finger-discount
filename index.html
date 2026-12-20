@@ -3767,7 +3767,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='4.4';
+;const BUILD_VER='4.5';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -3921,7 +3921,7 @@ function artPlants(P){const S=(x,y)=>x<0||y<0||x>=MW||y>=MH?1:GRID[y][x];const p
 // ---------- per-map lighting ----------
 function artLight(){const P=ARTP[MAP.id]||ARTP.market;SKY.setHex(P.hz);BASEH=P.H;BASES=P.S;hemi.color.setHex(P.hemiS);hemi.groundColor.setHex(P.hemiG);sun.color.setHex(P.sun);renderer.toneMappingExposure=.95;if(scene.fog){scene.fog.far=MAP.outdoor?190:210}}
 function artPass(){ART.glows=[];const P=ARTP[MAP.id]||ARTP.market;const steps=[()=>artStoreDetails(P),()=>artAisleSigns(),()=>artSky(P),()=>artFloors(P),()=>artCity(P,SP),()=>artCeil(P),()=>artWalls(P),()=>artPlants(P)];for(const f of steps){try{f()}catch(e){console.error('art',e)}}}
-function artTick(){if(!ART.glows.length)return;const d=typeof darkK=='number'?darkK:0;for(const m of ART.glows){if(m.userData.indoor){const o=m.userData.op*(1-d*.92);if(m.material)m.material.opacity=o;m.visible=o>.01}}if(ART.sky)ART.sky.material.color.setScalar(1-d*.85)}
+function artTick(){if(!ART.glows.length)return;const d=typeof darkK=='number'?darkK:0;const lo=!store.gfx;for(const m of ART.glows){if(lo){m.visible=false;continue}if(m.userData.indoor||1){const o=m.userData.op*(m.userData.indoor?(1-d*.92):1)*(store.gfx==2?1.25:1);if(m.material)m.material.opacity=o;m.visible=o>.01}}if(ART.sky)ART.sky.material.color.setScalar(1-d*.85)}
 
 // ---------- characters: rim light, outlines, contact shadow ----------
 function artRimMat(m){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 vN=normalize(normal);float rim=pow(1.0-clamp(abs(dot(vN,normalize(vViewPosition))),0.0,1.0),2.6);outgoingLight+=rim*0.42*vec3(1.0,0.96,0.9)*(0.4+0.6*totalDiffuse);}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'rim1';return m}
@@ -3941,7 +3941,7 @@ function artAisleSigns(){if(!GONDOLAS||!GONDOLAS.length)return;const g=CEIL||SP;
 function artMenuCam(now){const t=now/1000;const a=Math.sin(t*.09)*.42,r=3.9+Math.sin(t*.13)*.25;const tx=27.2,tz=28.6;cam3.position.set(tx+Math.sin(a)*r,1.75+Math.sin(t*.21)*.18,tz+Math.cos(a)*r);cam3.lookAt(tx+Math.sin(t*.07)*.4,1.15,tz)}
 
 // ---------- graphics tiers ----------
-function artApplyGfx(){const q=store.gfx||0,dpr=devicePixelRatio||1;const pr=IS_TOUCH?[1,1.25,1.6][q]:[1,1.5,2][q];renderer.setPixelRatio(Math.min(dpr,pr));
+function artApplyGfx(){const q=store.gfx||0,dpr=devicePixelRatio||1;const pr=IS_TOUCH?[.9,1.25,1.7][q]:[.85,1.4,2][q];renderer.setPixelRatio(Math.min(dpr,pr));
  const sm=IS_TOUCH?[1024,1536,2048][q]:[1536,2560,4096][q];if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  renderer.shadowMap.type=q==0?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.needsUpdate=true;
  if(ART.glows)for(const m of ART.glows)if(m.isSprite)m.scale.setScalar(m.userData.s0||(m.userData.s0=m.scale.x));
@@ -4669,7 +4669,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9
 const scene=new THREE.Scene();const SKY=new THREE.Color(0x9cc6ea),DARKSKY=new THREE.Color(0x05060c);scene.background=SKY.clone();
 const cam3=new THREE.PerspectiveCamera(42,W/H,.08,260);
 const PMREM=new THREE.PMREMGenerator(renderer);scene.environment=PMREM.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
-let COMP=null,GTAO=null,BLOOM=null;function setupComposer(){try{artApplyGfx()}catch(e){}if(store.gfx===0){COMP=null;return}const w=stage.clientWidth||960,h=stage.clientHeight||600;{const _pr=renderer.getPixelRatio();COMP=new THREE.EffectComposer(renderer,new THREE.WebGLRenderTarget(Math.round(w*_pr),Math.round(h*_pr),{type:THREE.HalfFloatType,samples:IS_TOUCH?0:4}))}COMP.addPass(new THREE.RenderPass(scene,cam3));
+let COMP=null,GTAO=null,BLOOM=null;function setupComposer(){try{artApplyGfx()}catch(e){}COMP=null;return;const w=stage.clientWidth||960,h=stage.clientHeight||600;{const _pr=renderer.getPixelRatio();COMP=new THREE.EffectComposer(renderer,new THREE.WebGLRenderTarget(Math.round(w*_pr),Math.round(h*_pr),{type:THREE.HalfFloatType,samples:IS_TOUCH?0:4}))}COMP.addPass(new THREE.RenderPass(scene,cam3));
   if(store.gfx!==1){GTAO=new THREE.GTAOPass(scene,cam3,w,h);GTAO.blendIntensity=.85;GTAO.updateGtaoMaterial({radius:.6,distanceExponent:1.5,thickness:1,scale:1});COMP.addPass(GTAO)}
   BLOOM=new THREE.UnrealBloomPass(new THREE.Vector2(w,h),store.gfx==2?.55:.38,.6,.8);COMP.addPass(BLOOM);COMP.addPass(artOutPass());COMP.setSize(w,h)}
 function renderMain(){try{artTick()}catch(e){}if(scene.fog){if(scene.background&&scene.background.isColor)scene.fog.color.copy(scene.background);scene.fog.near=MAP&&MAP.outdoor?55:60}if(COMP)COMP.render();else renderer.render(scene,cam3)}
@@ -5469,7 +5469,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v4.4 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v4.5 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
