@@ -3767,7 +3767,7 @@ async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div 
     <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
-;const BUILD_VER='4.8';
+;const BUILD_VER='4.9';
 (function(){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return;let busy=false;
  async function hardUpdate(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs){try{await r.update()}catch(e){}}}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
  window.ffdApplyUpdate=hardUpdate;
@@ -4038,6 +4038,19 @@ async function relayJoin(code,name,onMsg){const myNet=NET;if(!myNet||myNet.relay
  c.onclose=()=>{if(NET===myNet&&myNet.lobbyVia=='relay'&&(S=='play'||S=='loading')&&!overShown)menuError(T_('Disconnected from host.','Desconectado del anfitrión.'))};
  setTimeout(()=>send({t:'hello',name,voice:false,skin:mySkin()}),300);
  myNet.rka=setInterval(()=>{if(NET!==myNet){clearInterval(myNet.rka);try{c.close()}catch(e){}return}if(myNet.lobbyVia=='relay')send({t:'ka'})},6000)}
+
+;(function(){try{
+ const WEB='https://99ykyggy.github.io/five-finger-discount/';
+ // downloaded copy (file://): when online, jump to the always-up-to-date web version, carrying progress
+ if(location.protocol==='file:'&&!/[?&]offline=1/.test(location.search)){
+  fetch(WEB+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v)return;let d='';try{const st=JSON.parse(localStorage.getItem('ffd')||'{}');delete st.full;delete st.code;delete st.premium;d=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}catch(e){}location.replace(WEB+'?from=pc'+(FULL_BUILD?'&zip=1':'')+'#imp='+encodeURIComponent(d))}).catch(()=>{})}
+ // web version: import progress coming from the downloaded copy
+ if(location.hash.startsWith('#imp=')){try{const raw=decodeURIComponent(location.hash.slice(5));const inc=raw?JSON.parse(decodeURIComponent(escape(atob(raw)))):{};
+   const keep={full:store.full,code:store.code,premium:store.premium,gfx:store.gfx,gfx5:store.gfx5};
+   if(!store.coins||(inc.coins||0)>(store.coins||0)||!store.name){for(const k in inc){if(['full','code','premium'].includes(k))continue;store[k]=inc[k]}}
+   for(const k in keep)if(keep[k]!==undefined)store[k]=keep[k];save()}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+ if(/[?&]zip=1/.test(location.search)&&!store.full){addEventListener('load',()=>{try{showWhenMenu(()=>{if(!store.full)menuOwn(T_('You have the PC version: log in once with your itch.io account to unlock the always-updated version.','Tienes la versión de PC: inicia sesión una vez con tu cuenta de itch.io para desbloquear la versión que se actualiza sola.'))})}catch(e){}})}
+}catch(e){}})();
 
 ;(function(){try{if(!IS_TOUCH){const f=()=>{try{if(typeof fitStage=='function')fitStage()}catch(e){}};addEventListener('resize',f);addEventListener('load',()=>{f();setTimeout(f,300)})}}catch(e){}})();
 
@@ -5533,7 +5546,7 @@ function showMainMenu(){if(window.ffdPendingUpd&&window.ffdApplyUpdate){window.f
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
-  </div></div><div class="ver">v4.8 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
+  </div></div><div class="ver">v4.9 ${IS_DEMO?'· DEMO':''}</div>`,'wide')}
 function menuSolo(){const u=store.unlocked||0,d=store.diff??0;menu(`<div class="card"><h2>🕵️ ${L('SOLO HEISTS')}</h2><p>${T_('Nonna has a list. You have sticky fingers. Each store is harder than the last.','La Nonna tiene una lista. Tú tienes los dedos largos. Cada tienda es más difícil que la anterior.')}</p>
   <div class="row">${L('Difficulty')}: ${['Easy','Normal','Hard'].map((k,i)=>`<button class="lg ${d==i?'on':''}" onclick="store.diff=${i};save();menuSolo()">${['🙂','😐','😈'][i]} ${L(k)}</button>`).join('')}</div>
   <div class="levels">${LEVELS.map((l,i)=>`<button class="lv ${i>u?'locked':''}" ${i>u?'disabled':''} onclick="startSolo(${i})"><b>${i+1}</b><span>${l.name}</span><small>${i>u?T_('🔒 beat the previous store','🔒 supera la tienda anterior'):`${l.tg} ${T_('contract items','objetos del encargo')} · ${l.dets} ${T_('guards','guardias')}`}${store['best'+i]?' · ✅':''}</small></button>`).join('')}</div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
