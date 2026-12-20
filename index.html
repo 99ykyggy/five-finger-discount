@@ -3726,21 +3726,16 @@ function menuRankAsk(next){menu(`<div class="card"><h2>🏆 ${T_('PLAYER RANKING
 addEventListener('load',()=>{try{if(store.rank===undefined&&!new URLSearchParams(location.search).get('code'))showWhenMenu(()=>{if(store.rank===undefined&&S=='menu')menuRankAsk()})}catch(e){}});
 
 function hofReport(f){try{store.hofSent=store.hofSent||{};if(store.hofSent[f])return;checkPost({action:'hof_add',feat:f,name:store.name||'Anon',device:devId()}).then(r=>{if(r&&r.ok&&!r.full){store.hofSent[f]=r.rank||1;save()}}).catch(()=>{})}catch(e){}}
-async function menuHof(tab){tab=tab||'points';HOFTAB=tab;menu(`<div class="card hof3"><h2>🏆 ${T_('Loading…','Cargando…')}</h2><div class="skel"></div></div>`);let r;
-  try{r=HOFC&&Date.now()-HOFC.t<20000?HOFC.r:await checkPost({action:'hof',device:devId()});HOFC={t:Date.now(),r}}catch(e){menu(`<div class="card"><h2>🏆 ${T_('HALL OF FAME','SALÓN DE LA FAMA')}</h2><p style="color:#ff6b6b">${T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.')}</p><button class="b blue" onclick="menuHof()">🔄 ${T_('RETRY','REINTENTAR')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`);return}
+async function menuHof(){menu(`<div class="card hof3"><h2>🏆 RANKING</h2><div class="skel"></div></div>`);let r;
+  try{r=HOFC&&Date.now()-HOFC.t<20000?HOFC.r:await checkPost({action:'hof',device:devId()});HOFC={t:Date.now(),r}}catch(e){menu(`<div class="card"><h2>🏆 RANKING</h2><p style="color:#ff6b6b">${T_('Connection problem, try again.','Problema de conexión, inténtalo otra vez.')}</p><button class="b blue" onclick="menuHof()">🔄 ${T_('RETRY','REINTENTAR')}</button><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`);return}
   const H=(r&&r.hof)||{};const fmt=n=>Number(n).toLocaleString(LANG=='es'?'es-ES':'en-US');
   const medal=k=>k==1?'🥇':k==2?'🥈':k==3?'🥉':'<b class="rk">'+k+'</b>';
-  const TABS=[['points','🏅',T_('Points','Puntos')],['hours','⏱',T_('Hours','Horas')],['heists','💰',T_('Heists','Robos')],['feats','⭐',T_('Feats','Hazañas')]];
-  let body='';
-  if(tab=='points'){const a=H.points||[];const me=H.me;
-    body=`<div class="hofme">${store.rank?(me?`${T_('Your position','Tu posición')}: <b>#${me.r}</b> · ${fmt(me.p)} ${T_('pts','pts')}`:T_('Play a round to enter the ranking!','¡Juega una partida para entrar en el ranking!')):`${T_('You are not in the ranking.','No estás en el ranking.')} <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Join','Participar')}</button>`}<span class="small"> · ${T_('100 pts per heist + 5 per minute played','100 pts por robo + 5 por minuto jugado')}</span></div>
+  const a=H.points||[];const me=H.me;
+  menu(`<div class="card hof3"><h2>🏆 RANKING</h2>
+    ${store.rank&&me?`<div class="hofme">${T_('Your position','Tu posición')}: <b>#${me.r}</b> · ${fmt(me.p)} ${T_('pts','pts')}</div>`:''}
     <div class="podium">${a.slice(0,3).map(e=>`<div class="pd p${e.r}"><div class="pm">${medal(e.r)}</div><div class="pn">${esc(e.n)}</div><div class="pv">${fmt(e.p)}</div></div>`).join('')}</div>
-    <div class="rlist">${a.slice(3).map(e=>`<div class="rr${e.bot?' bot':''}">${medal(e.r)}<span class="rn">${esc(e.n)}${e.bot?' <i title="CPU">🤖</i>':''}</span><span class="rv">${fmt(e.p)}</span></div>`).join('')}</div>
-    <p class="small">🤖 = ${T_('CPU thieves of the league. Beat them!','ladrones CPU de la liga. ¡Supéralos!')}</p>`}
-  else if(tab=='hours'||tab=='heists'){const a=H[tab]||[];body=a.length?`<div class="rlist">${a.map(e=>`<div class="rr">${medal(e.r)}<span class="rn">${esc(e.n)}</span><span class="rv">${tab=='hours'?Math.floor(e.v/3600)+'h '+Math.floor(e.v%3600/60)+'m':fmt(e.v)+' '+T_('heists','robos')}</span></div>`).join('')}</div>`:`<p class="small">${T_('Nobody yet. Be the first!','Nadie todavía. ¡Sé el primero!')}</p>`}
-  else{const F=[['day1','🥇',T_('First to beat Day 1 of the story','Los primeros en pasarse el Día 1')],['week','👑',T_('First to finish the whole week','Los primeros en terminar la semana')]];
-    body=F.map(([k,ic,tt])=>{const a=H[k]||[];return `<h3>${ic} ${tt}</h3>${a.length?`<div class="rlist">${a.slice(0,20).map(e=>`<div class="rr">${medal(e.r)}<span class="rn">${esc(e.n)}</span><span class="rv">${e.r==1?T_('FIRST IN HISTORY','PRIMERO DE LA HISTORIA'):''}</span></div>`).join('')}</div>`:`<p class="small">${T_('Nobody yet. Be the first!','Nadie todavía. ¡Sé el primero!')}</p>`}`}).join('')}
-  menu(`<div class="card hof3"><h2>🏆 ${T_('RANKING','RANKING')}</h2><div class="tabs3">${TABS.map(([k,ic,tt])=>`<button class="${k==tab?'on':''}" onclick="SFX.ui();menuHof('${k}')">${ic} ${tt}</button>`).join('')}</div>${body}<div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
+    <div class="rlist">${a.slice(3).map(e=>`<div class="rr">${medal(e.r)}<span class="rn">${esc(e.n)}</span><span class="rv">${fmt(e.p)}</span></div>`).join('')}</div>
+    <div class="row"><span class="small">${T_('Ranking','Ranking')}: <b>${store.rank?T_('ON','ACTIVADO'):T_('OFF','DESACTIVADO')}</b></span> <button class="mini y" onclick="menuRankAsk('menuHof')">${T_('Change','Cambiar')}</button></div><button class="b gray" onclick="showMainMenu()">◀ ${L('BACK')}</button></div>`)}
 let HOFC=null,HOFTAB='points';
 
 ;(function(){try{if(!IS_TOUCH){const f=()=>{try{if(typeof fitStage=='function')fitStage()}catch(e){}};addEventListener('resize',f);addEventListener('load',()=>{f();setTimeout(f,300)})}}catch(e){}})();
@@ -5198,7 +5193,7 @@ function showMainMenu(){S='menu';VIEW=null;POD.on=false;musOn=true;$('over').cla
    <div class="tiles3">
     <button class="tile3 t-blue" onclick="SFX.ui();showHideout()"><span>🕵️</span><b>${T_('STORY','HISTORIA')}</b><small>${T_('One week of heists','Una semana de golpes')}</small></button>
     <button class="tile3 t-green" onclick="SFX.ui();showShop('deals')"><span>🛍️</span><b>${T_('SHOP','TIENDA')}</b><small>${T_('Skins · pass · premium','Skins · pase · premium')}</small></button>
-    <button class="tile3 t-gold" onclick="SFX.ui();menuHof()"><span>🏆</span><b>RANKING</b><small>${T_('Top 100 · hall of fame','Top 100 · salón de la fama')}</small></button>
+    <button class="tile3 t-gold" onclick="SFX.ui();menuHof()"><span>🏆</span><b>RANKING</b><small>${T_('Top 100 players','Top 100 jugadores')}</small></button>
     <button class="tile3 t-pink" onclick="SFX.ui();menuHow()"><span>❓</span><b>${T_('HOW TO PLAY','CÓMO JUGAR')}</b><small>${T_('Learn in 1 minute','Apréndelo en 1 minuto')}</small></button>
    </div>
    <div class="bar3">${langBtns()}<button class="ghost3" onclick="SFX.ui();menuSettings()">⚙️ ${L('SETTINGS')}</button>${showInstallBtn()?`<button class="ghost3" onclick="menuInstall()">📲 ${T_('INSTALL','INSTALAR')}</button>`:''}${IS_DEMO?`<button class="ghost3" onclick="menuOwn()">🔓 ${T_('I bought it','Ya lo compré')}</button>`:''}</div>
